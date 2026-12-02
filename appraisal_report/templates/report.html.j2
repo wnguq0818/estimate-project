@@ -219,38 +219,6 @@ table { border-collapse: collapse; width: 100%; }
   </table>
 </section>
 
-{# ============================================================ 명세표 #}
-<section class="page">
-  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
-  <div class="form-title">({{ R.property_kind }}) 감정평가명세표</div>
-  <div class="rule"><i></i><i></i></div>
-  <div style="text-align:right;font-size:8.5pt">페이지: 1</div>
-  <table class="tbl" style="margin:0 0 1mm;border-top:1.5px solid var(--line)"><tr><th style="width:22mm">건 물 명</th><td class="l">{{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
-  <table class="spec" style="height:205mm">
-    <colgroup><col style="width:8mm"><col style="width:19mm"><col style="width:15mm"><col style="width:20mm"><col style="width:31mm"><col style="width:18mm"><col style="width:16mm"><col style="width:23mm"><col></colgroup>
-    <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">소재지</th><th rowspan="2">지 번</th><th rowspan="2">지 목<br>용 도</th><th rowspan="2">구 조<br>및<br>용도지역</th><th colspan="2">면 적 (㎡)</th><th rowspan="2">감정평가액</th><th rowspan="2">비 고</th></tr>
-    <tr><th>공 부</th><th>사 정</th></tr>
-    {% set nf = CX.floor_areas|length + 1 %}
-    <tr><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.si_do }}<br>{{ CX.si_gun_gu }}<br>{{ CX.dong }}<br><br>[도로명주소]<br>{{ CX.road_short|join('<br>')|safe }}</td>
-      <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.jibun }}<br>{{ (CX.registry_name or CX.building_name)|nl2br }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.registry_use or CX.main_use }}</td>
-      <td style="padding-top:3mm;padding-bottom:2mm">{{ CX.structure }}<br>{{ CX.roof }}<br>{{ CX.floors_text }}</td><td></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" class="pre">{{ CX.spec_note or '' }}</td></tr>
-    {% for f in CX.floor_areas %}<tr><td>{{ f[0] }}</td><td class="r">{{ f[1]|area }}</td></tr>{% endfor %}
-    <tr><td style="padding-top:5mm">1</td><td style="padding-top:5mm">{{ CX.dong }}</td><td style="padding-top:5mm">{{ CX.jibun }}</td><td style="padding-top:5mm">{{ CX.land_category }}</td><td style="padding-top:5mm">{{ CX.zoning }}</td><td class="r" style="padding-top:5mm">{{ CX.land_area|area }}</td><td></td><td></td><td></td></tr>
-    {% for u in d.units %}{% set row = c.sc_rows[loop.index0] %}
-    {# 줄 맞춤: 0 (내) / 1 구조 / 2 전유 / 3 빈 줄 / 4 대지권 분자 / 5 구분선·대지권 / 6 분모 #}
-    {% set notes = (u.spec_note or '비준가액').split('\n') %}
-    <tr><td style="padding-top:5mm"><div class="ln">{{ u.code }}</div></td><td></td><td></td><td></td>
-      <td style="padding-top:5mm"><div class="ln">(내)</div><div class="ln">{{ u.structure }}</div><div class="ln">{{ u.spec_label or u.label }}</div><div class="ln"></div><div class="ln"></div><div class="ln">1 {{ u.land_right_kind }}</div><div class="ln"></div></td>
-      <td class="r" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln c">{{ u.land_right_num|area }}</div><div class="ln c">-----------</div><div class="ln c">{{ u.land_right_den|area }}</div></td>
-      <td class="r" style="padding-top:5mm"><div class="brkwrap"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_num|area }}</div><div class="ln"></div><span class="brk"></span></div></td>
-      <td class="r" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ row.value|won }}</div></td>
-      <td class="l" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div>{% for n in notes %}<div class="ln">{{ n }}</div>{% endfor %}</td></tr>
-    {% endfor %}
-    <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>
-    <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
-  </table>
-</section>
-
 {# ============================================================ 산출근거 및 결정의견 #}
 {% set pg = namespace(n=0) %}
 {% macro op_open() -%}
@@ -558,6 +526,38 @@ table { border-collapse: collapse; width: 100%; }
 {{ vtable(c.sc_rows|map(attribute='value')|list, c.final) }}
 <p style="text-align:right;margin-top:4mm;font-weight:700">감정평가액 : {{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</p>
 {{ op_close(pg.n) }}
+
+{# ============================================================ 명세표 #}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title">({{ R.property_kind }}) 감정평가명세표</div>
+  <div class="rule"><i></i><i></i></div>
+  <div style="text-align:right;font-size:8.5pt">페이지: 1</div>
+  <table class="tbl" style="margin:0 0 1mm;border-top:1.5px solid var(--line)"><tr><th style="width:22mm">건 물 명</th><td class="l">{{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
+  <table class="spec" style="height:205mm">
+    <colgroup><col style="width:8mm"><col style="width:19mm"><col style="width:15mm"><col style="width:20mm"><col style="width:31mm"><col style="width:18mm"><col style="width:16mm"><col style="width:23mm"><col></colgroup>
+    <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">소재지</th><th rowspan="2">지 번</th><th rowspan="2">지 목<br>용 도</th><th rowspan="2">구 조<br>및<br>용도지역</th><th colspan="2">면 적 (㎡)</th><th rowspan="2">감정평가액</th><th rowspan="2">비 고</th></tr>
+    <tr><th>공 부</th><th>사 정</th></tr>
+    {% set nf = CX.floor_areas|length + 1 %}
+    <tr><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.si_do }}<br>{{ CX.si_gun_gu }}<br>{{ CX.dong }}<br><br>[도로명주소]<br>{{ CX.road_short|join('<br>')|safe }}</td>
+      <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.jibun }}<br>{{ (CX.registry_name or CX.building_name)|nl2br }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.registry_use or CX.main_use }}</td>
+      <td style="padding-top:3mm;padding-bottom:2mm">{{ CX.structure }}<br>{{ CX.roof }}<br>{{ CX.floors_text }}</td><td></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" class="pre">{{ CX.spec_note or '' }}</td></tr>
+    {% for f in CX.floor_areas %}<tr><td>{{ f[0] }}</td><td class="r">{{ f[1]|area }}</td></tr>{% endfor %}
+    <tr><td style="padding-top:5mm">1</td><td style="padding-top:5mm">{{ CX.dong }}</td><td style="padding-top:5mm">{{ CX.jibun }}</td><td style="padding-top:5mm">{{ CX.land_category }}</td><td style="padding-top:5mm">{{ CX.zoning }}</td><td class="r" style="padding-top:5mm">{{ CX.land_area|area }}</td><td></td><td></td><td></td></tr>
+    {% for u in d.units %}{% set row = c.sc_rows[loop.index0] %}
+    {# 줄 맞춤: 0 (내) / 1 구조 / 2 전유 / 3 빈 줄 / 4 대지권 분자 / 5 구분선·대지권 / 6 분모 #}
+    {% set notes = (u.spec_note or '비준가액').split('\n') %}
+    <tr><td style="padding-top:5mm"><div class="ln">{{ u.code }}</div></td><td></td><td></td><td></td>
+      <td style="padding-top:5mm"><div class="ln">(내)</div><div class="ln">{{ u.structure }}</div><div class="ln">{{ u.spec_label or u.label }}</div><div class="ln"></div><div class="ln"></div><div class="ln">1 {{ u.land_right_kind }}</div><div class="ln"></div></td>
+      <td class="r" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln c">{{ u.land_right_num|area }}</div><div class="ln c">-----------</div><div class="ln c">{{ u.land_right_den|area }}</div></td>
+      <td class="r" style="padding-top:5mm"><div class="brkwrap"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_num|area }}</div><div class="ln"></div><span class="brk"></span></div></td>
+      <td class="r" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ row.value|won }}</div></td>
+      <td class="l" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div>{% for n in notes %}<div class="ln">{{ n }}</div>{% endfor %}</td></tr>
+    {% endfor %}
+    <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>
+    <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
+  </table>
+</section>
 
 {# ============================================================ 요항표 #}
 <section class="page">
