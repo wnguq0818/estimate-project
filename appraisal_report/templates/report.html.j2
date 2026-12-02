@@ -123,7 +123,8 @@ table { border-collapse: collapse; width: 100%; }
 
 /* 위치도·사진 */
 .mapbox { border: 1px solid var(--line); height: 198mm; display: flex; align-items: center; justify-content: center; background: var(--soft-2); overflow: hidden; }
-.mapbox img { width: 100%; height: 100%; object-fit: cover; }
+.mapbox:has(img) { height: auto; background: #fff; }
+.mapbox img { display: block; width: 100%; height: auto; max-height: 198mm; object-fit: contain; }
 .ph { color: #8a9692; font-size: 10pt; text-align: center; line-height: 1.8; }
 .legend { display: flex; justify-content: center; gap: 4mm; margin-top: 4mm; font-size: 9pt; }
 .legend span { border: 1px solid #bbb; padding: 1.2mm 6mm; box-shadow: 1px 1px 0 #ddd; }
@@ -572,7 +573,7 @@ table { border-collapse: collapse; width: 100%; }
   <div class="rule"><i></i><i></i></div>
   <table class="tbl" style="margin:4mm 0 3mm"><tr><th style="width:22%">소 재 지</th><td>{{ CX.jibun_address }} {{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
   <div class="mapbox">{% set src = img(d.maps[key]) %}{% if src %}<img src="{{ src }}">{% else %}<div class="ph">[ {{ title|replace(' ', '') }} 이미지 ]<br>data JSON의 maps.{{ key }} 에 이미지 경로를 넣으면 이 자리에 들어갑니다.</div>{% endif %}</div>
-  <div class="legend"><span>[ 범 례 ]</span><span style="color:#c0392b">■ 본 건</span>{% if SC.appraisals %}<span style="color:#3d6b2b">■ 평가사례</span>{% endif %}<span style="color:#8e3b6e">■ 거래사례</span></div>
+  {% if d.maps.legend is not defined or d.maps.legend %}<div class="legend"><span>[ 범 례 ]</span><span style="color:#c0392b">■ 본 건</span>{% if SC.appraisals %}<span style="color:#3d6b2b">■ 평가사례</span>{% endif %}<span style="color:#8e3b6e">■ 거래사례</span></div>{% endif %}
 </section>
 {% endfor %}
 
