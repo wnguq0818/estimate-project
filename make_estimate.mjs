@@ -1,4 +1,4 @@
-// 감정평가 견적서 PDF 생성 (하이테크 양식, output/의 기존 견적서와 같은 모양)
+// 감정평가 견적서 PDF 생성 (감정평가사사무소 경율 양식, output/의 기존 견적서와 같은 모양)
 // 사용: node make_estimate.mjs estimates/<이름>.json output/견적서_<이름>.pdf
 // 입력 예시는 estimates/ 참고. 금액(원), travel=여비, expense=실비, rate=0.8/1.0/1.2(생략 시 1.0)
 // 지분평가는 share 추가 (estimates/신길동194-57_30%지분_3.6억.json 참고)
@@ -43,7 +43,6 @@ const items = inp.items.map((it, i) => `<tr><td>${esc(it.cat)}</td><td class="l"
 const opinions = ["본 탁상감정 결과는 실거래가격 및 평가전례에 기초한 개략적 금액으로서, 현장조사 시 감정평가 금액이 변동될 수 있습니다."];
 if (share) opinions.push(`예상감정평가액은 전체 ${won(inp.value)}원 중 ${share.label} 지분 해당액입니다.`);
 opinions.push(`정식 감정평가 의뢰 시, 예상 소요일은 약 ${inp.period ?? "5~7일"}(영업일 기준)입니다.`);
-const logo = "data:image/png;base64," + readFileSync(resolve(here, "assets/hitech_logo_print.png")).toString("base64");
 const font = w => resolve(here, `fonts/NanumGothic-${w}.ttf`);
 
 const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
@@ -81,7 +80,7 @@ th { background: #d9d9d9; font-weight: 700; }
 <div class="docno">${esc(inp.docno)}</div>
 <table class="info">
 <tr><th>의뢰처</th><td>${esc(inp.client ?? "-")}</td></tr>
-<tr class="sep"><th>담당자</th><td>하이테크감정평가법인 이민수 감정평가사</td></tr>
+<tr class="sep"><th>담당자</th><td>감정평가사사무소 경율 이민수 감정평가사</td></tr>
 <tr><th>소재지</th><td>${esc(inp.address)}</td></tr>
 <tr><th class="n">예상감정평가액</th><td>${share ? `${eok(base)} (전체 ${eok(inp.value)} 중 ${esc(share.label)} 지분)` : `${eok(inp.value)}${inp.items.length > 1 ? " (토지·건물 일괄)" : ""}`}</td></tr>
 <tr><th class="n">예상수수료</th><td>${man.toLocaleString("ko-KR")}만원</td></tr>
@@ -103,7 +102,7 @@ ${items}
 <tr><th>+ 부가가치세</th><td class="r">${won(vat)}</td><td>= 공급가액 × 10%</td></tr>
 <tr class="total"><th>예상수수료</th><td class="r">${won(total)}</td><td>= 공급가액 + 부가가치세</td></tr>
 </table>
-<div class="foot"><div>서울특별시 강남구 영동대로 511 트레이드타워 45층 2호<br><b>하이테크감정평가법인 주식회사</b><br>Tel) 02-6401-0706&nbsp;&nbsp;&nbsp;Fax) 02-6971-9586<br>국민은행 532001-01-294849 하이테크감정평가법인(주)</div><img src="${logo}" alt=""></div>
+<div class="foot"><div>경기도 시흥시 거북섬둘레길 34 더오션2 3층 306호<br><b>감정평가사사무소 경율</b><br>카카오뱅크 3333-05-6170233</div></div>
 </div></body></html>`;
 
 const htmlPath = join(tmpdir(), `estimate-${process.pid}.html`);

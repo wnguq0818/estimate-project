@@ -6,7 +6,7 @@
 - 여비: 2024년 서울지회 여비 기준 — 교통비(왕복) + (현지교통비+일비+식비)×일수 + 숙박비×박수
 - 공급가액 = 평가수수료 + 여비 + 실비 (백원 단위 절사), 부가세 10%
 
-`make_estimate.mjs` — 하이테크 양식 견적서 PDF를 명령줄로 생성 (`output/`의 PDF와 같은 모양)
+`make_estimate.mjs` — 감정평가사사무소 경율 양식 견적서 PDF를 명령줄로 생성 (`output/`의 PDF와 같은 모양)
 
 ```
 mkdir -p fonts && for w in Regular Bold; do curl -sSLo fonts/NanumGothic-$w.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothic/NanumGothic-$w.ttf; done
