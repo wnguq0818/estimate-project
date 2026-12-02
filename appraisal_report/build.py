@@ -153,6 +153,43 @@ def group_floors(floors):
     return out
 
 
+MAP_W_MM, MAP_H_MM = 176, 190   # 위치도 지도 칸 크기
+
+
+def prep_map(path, base, marker=None, center=None):
+    """위치도 이미지를 지도 칸 비율에 맞게 자르고(본건이 가운데 오도록),
+    본건 표시 위치를 % 좌표로 돌려준다.
+    marker: 원본 이미지의 픽셀 좌표 [x, y] 또는 [x, y, 원 반지름(mm)],
+    center: 본건 표시 없이 가운데로 둘 픽셀 좌표 [x, y]."""
+    from io import BytesIO
+    from PIL import Image
+    if not path:
+        return None
+    p = (base / path) if not Path(path).is_absolute() else Path(path)
+    if not p.exists():
+        print(f"[경고] 이미지 없음: {p}", file=sys.stderr)
+        return None
+    im = Image.open(p).convert("RGB")
+    W, H = im.size
+    aspect = MAP_W_MM / MAP_H_MM
+    cx, cy = (marker or center or (W / 2, H / 2))[:2]
+    if W / H > aspect:          # 가로가 넓으면 좌우를 자른다
+        cw, ch = round(H * aspect), H
+    else:                       # 세로가 길면 위아래를 자른다
+        cw, ch = W, round(W / aspect)
+    x0 = min(max(round(cx - cw / 2), 0), W - cw)
+    y0 = min(max(round(cy - ch / 2), 0), H - ch)
+    im = im.crop((x0, y0, x0 + cw, y0 + ch))
+    buf = BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    out = {"src": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()}
+    if marker:
+        out["mx"] = (marker[0] - x0) / cw * 100
+        out["my"] = (marker[1] - y0) / ch * 100
+        out["r"] = marker[2] if len(marker) > 2 else 9   # 원 반지름(mm)
+    return out
+
+
 # ---------------------------------------------------------------- 계산
 def compute(d):
     """계산. 사례·지수·격차율 등이 아직 비어 있으면 해당 결과를 None으로 두고 초안을 만든다."""
@@ -264,6 +301,10 @@ def build(data_path: Path, html_only=False):
     env.filters.update(won=won, num=num, area=area, dotted=dotted, long_date=long_date,
                        nl2br=nl2br, korean=korean_amount, fmt=fmt)
     env.globals["img"] = lambda p: img_src(p, base)
+    maps = d.get("maps", {})
+    calc["maps"] = {k: prep_map(maps.get(k), base, (maps.get("markers") or {}).get(k),
+                                (maps.get("centers") or {}).get(k))
+                    for k in ("wide", "detail")}
 
     html = env.get_template("report.html.j2").render(d=d, c=calc)
     out_dir = HERE / "output"

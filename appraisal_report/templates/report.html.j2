@@ -126,10 +126,13 @@ table { border-collapse: collapse; width: 100%; }
 .spec .brkwrap .brk { position: absolute; right: 0; top: calc(5.4mm * 2.5); height: calc(5.4mm * 3); width: 2mm; border: 1px solid #333; border-left: 0; }
 
 /* 위치도·사진 */
-.mapbox { border: 1px solid var(--line); height: 198mm; display: flex; align-items: center; justify-content: center; background: var(--soft-2); overflow: hidden; }
-.mapbox:has(img) { height: auto; background: #fff; }
-.mapbox img { display: block; width: 100%; height: auto; max-height: 198mm; object-fit: contain; }
-.ph { color: #8a9692; font-size: 10pt; text-align: center; line-height: 1.8; }
+.mapbox { position: relative; border: 1px solid var(--line); height: 190mm; background: var(--soft-2); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.mapbox > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mapbox .compass { position: absolute; left: 3mm; top: 3mm; width: 19mm; height: 21mm; background: #fff; border: 1px solid #555; }
+.mapbox .pin { position: absolute; width: 18mm; height: 18mm; margin: -9mm 0 0 -9mm; border: 2.2px solid #e0201b; border-radius: 50%; }
+.mapbox .pin.dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 2.2mm; height: 2.2mm; margin: -1.1mm 0 0 -1.1mm; border-radius: 50%; background: #e0201b; }
+.mapbox .pinlabel { position: absolute; transform: translate(-100%, 0); margin: 7mm 0 0 -8mm; color: #e0201b; font-size: 17pt; font-weight: 800; letter-spacing: .1em; white-space: nowrap;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
 .legend { display: flex; justify-content: center; gap: 4mm; margin-top: 4mm; font-size: 9pt; }
 .legend span { border: 1px solid #bbb; padding: 1.2mm 6mm; box-shadow: 1px 1px 0 #ddd; }
 .photos { border: 1px solid var(--line); padding: 6mm 14mm; height: 236mm; display: flex; flex-direction: column; justify-content: space-around; }
@@ -578,8 +581,18 @@ table { border-collapse: collapse; width: 100%; }
   <div class="form-title">{{ title }}</div>
   <div class="rule"><i></i><i></i></div>
   <table class="tbl" style="margin:4mm 0 3mm"><tr><th style="width:22%">소 재 지</th><td>{{ CX.jibun_address }} {{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
-  <div class="mapbox">{% set src = img(d.maps[key]) %}{% if src %}<img src="{{ src }}">{% else %}<div class="ph">[ {{ title|replace(' ', '') }} 이미지 ]<br>data JSON의 maps.{{ key }} 에 이미지 경로를 넣으면 이 자리에 들어갑니다.</div>{% endif %}</div>
-  {% if d.maps.legend is not defined or d.maps.legend %}<div class="legend"><span>[ 범 례 ]</span><span style="color:#c0392b">■ 본 건</span>{% if SC.appraisals %}<span style="color:#3d6b2b">■ 평가사례</span>{% endif %}<span style="color:#8e3b6e">■ 거래사례</span></div>{% endif %}
+  {% set M = c.maps[key] %}
+  <div class="mapbox">{% if M %}<img src="{{ M.src }}">
+    <svg class="compass" viewBox="0 0 60 66" aria-hidden="true"><text x="30" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="#222">N</text>
+      <g transform="translate(30 40)"><polygon points="0,-23 5,-5 0,0" fill="#222"/><polygon points="0,-23 -5,-5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
+      <polygon points="0,23 -5,5 0,0" fill="#222"/><polygon points="0,23 5,5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
+      <polygon points="23,0 5,5 0,0" fill="#222"/><polygon points="23,0 5,-5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
+      <polygon points="-23,0 -5,-5 0,0" fill="#222"/><polygon points="-23,0 -5,5 0,0" fill="#fff" stroke="#222" stroke-width="1"/></g></svg>
+    {% if M.mx is defined %}<span class="pin{{ ' dot' if M.r <= 10 else '' }}" style="left:{{ '%.2f'|format(M.mx) }}%;top:{{ '%.2f'|format(M.my) }}%;width:{{ M.r * 2 }}mm;height:{{ M.r * 2 }}mm;margin:-{{ M.r }}mm 0 0 -{{ M.r }}mm"></span><span class="pinlabel" style="left:{{ '%.2f'|format(M.mx) }}%;top:{{ '%.2f'|format(M.my) }}%;margin:{{ '%.1f'|format(M.r * 0.55) }}mm 0 0 -{{ '%.1f'|format(M.r + 2) }}mm">본건</span>{% endif %}
+    {% else %}<div class="ph">[ {{ title|replace(' ', '') }} 이미지 ]<br>data JSON의 maps.{{ key }} 에 이미지 경로를 넣으면 이 자리에 들어갑니다.</div>{% endif %}</div>
+  {% set LG = d.maps.legend if d.maps.legend is defined else ['본건', '평가사례', '거래사례'] %}
+  {% set LC = {'본건': '#e0201b', '평가사례': '#3d6b2b', '거래사례': '#8e3b6e'} %}
+  {% if LG %}<div class="legend"><span>[ 범 례 ]</span>{% for k in LG %}{% if k != '평가사례' or SC.appraisals %}<span style="color:{{ LC.get(k, '#333') }}">■ {{ k|replace('본건', '본 건') }}</span>{% endif %}{% endfor %}</div>{% endif %}
 </section>
 {% endfor %}
 
