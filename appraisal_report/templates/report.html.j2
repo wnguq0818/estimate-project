@@ -374,7 +374,7 @@ table { border-collapse: collapse; width: 100%; }
   {% for t in SC.auctions %}<tr><td>{{ t.no }}</td><td class="pre">{{ t.addr }}</td><td class="pre">{{ t.dong_ho }}</td><td class="pre">{{ t.use }}</td><td>{{ t.area|area }}</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td>{{ t.date }}<br>({{ t.approval }})</td><td>{{ t.note }}</td></tr>{% endfor %}
 </table>{% endif %}
 <h4 class="sub">라. 사정보정</h4>
-<p class="ind">{{ SC.situation_text }} ({{ '%.2f'|format(SC.situation_factor) }})</p>
+<p class="ind">{{ SC.situation_text }} ({{ (SC.situation_factor)|fmt('%.2f') }})</p>
 {{ op_close(pg.n) }}
 
 {# ---- p6 #}{% set pg.n = pg.n + 1 %}
@@ -387,7 +387,7 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <colgroup><col style="width:14%"><col style="width:18%"><col style="width:16%"><col><col style="width:18%"></colgroup>
   <tr><th>사례<br>기호</th><th>구분</th><th>매매가격지수</th><th>산출내역</th><th>상승률(%)</th></tr>
-  <tr><td rowspan="2">거래사례<br>{{ SC.selected }}</td><td>{{ SC.time.trade_month }}</td><td>{{ SC.time.trade_index }}</td><td rowspan="2">{{ SC.time.region }}<br>({{ SC.time.base_index }} - {{ SC.time.trade_index }}) / {{ SC.time.trade_index }} × 100<br>= {{ c.time_pct }} ({{ '%.5f'|format(c.time_factor) }})</td><td rowspan="2">{{ c.time_pct }}<br>({{ '%.5f'|format(c.time_factor) }})</td></tr>
+  <tr><td rowspan="2">거래사례<br>{{ SC.selected }}</td><td>{{ SC.time.trade_month }}</td><td>{{ SC.time.trade_index }}</td><td rowspan="2">{{ SC.time.region }}<br>({{ SC.time.base_index }} - {{ SC.time.trade_index }}) / {{ SC.time.trade_index }} × 100<br>= {{ c.time_pct }} ({{ (c.time_factor)|fmt('%.5f') }})</td><td rowspan="2">{{ c.time_pct }}<br>({{ (c.time_factor)|fmt('%.5f') }})</td></tr>
   <tr><td>{{ SC.time.base_month }}</td><td>{{ SC.time.base_index }}</td></tr>
 </table>
 {% else %}
@@ -396,9 +396,9 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <colgroup><col style="width:17%"><col style="width:16%"><col style="width:19%"><col></colgroup>
   <tr><th>시군구</th><th>상승률<br>(시점수정치)</th><th colspan="2">산출근거</th></tr>
-  <tr><td rowspan="3" class="pre">{{ SC.time.region }}</td><td rowspan="3">{{ c.time_pct }}<br>({{ '%.5f'|format(c.time_factor) }})</td><th>거래시점 /<br>기준시점</th><td>{{ SC.time.trade_date }} /<br>{{ R.base_date|replace('-', '.') }}</td></tr>
+  <tr><td rowspan="3" class="pre">{{ SC.time.region }}</td><td rowspan="3">{{ c.time_pct }}<br>({{ (c.time_factor)|fmt('%.5f') }})</td><th>거래시점 /<br>기준시점</th><td>{{ SC.time.trade_date }} /<br>{{ R.base_date|replace('-', '.') }}</td></tr>
   <tr><th>분기별<br>자본수익률</th><td style="line-height:1.6">{{ SC.time.area_label }}<br>{% for q in SC.time.quarters %}{{ q.label }} : {{ q.rate }}{% if q.note %} ({{ q.note }}){% endif %}<br>{% endfor %}</td></tr>
-  <tr><th>산식</th><td style="font-size:8.5pt;word-break:break-all">{{ c.time_formula }} ≒ {{ '%.5f'|format(c.time_factor) }}</td></tr>
+  <tr><th>산식</th><td style="font-size:8.5pt;word-break:break-all">{{ c.time_formula }} ≒ {{ (c.time_factor)|fmt('%.5f') }}</td></tr>
 </table>
 {% endif %}
 {% if SC.time.footnote %}<p class="note">※ {{ SC.time.footnote }}</p>{% endif %}
@@ -408,7 +408,7 @@ table { border-collapse: collapse; width: 100%; }
 {{ op_open() }}
 <h4 class="sub">바. 가치형성요인 비교</h4>{% else %}
 <h4 class="sub" style="margin-top:7mm">바. 가치형성요인 비교</h4>{% endif %}
-{% if SC.region_factor is defined %}<p class="ind"><b>1) 지역요인</b> : {{ SC.region_text }} ({{ '%.2f'|format(SC.region_factor) }})</p>
+{% if SC.region_factor is defined %}<p class="ind"><b>1) 지역요인</b> : {{ SC.region_text }} ({{ (SC.region_factor)|fmt('%.2f') }})</p>
 <p class="ind"><b>2) 개별요인</b></p>{% endif %}
 {% if SC.factor_items %}
 <div class="bullet">개별요인 비교항목({{ SC.use_label or '주거용' }})</div>
@@ -425,8 +425,8 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <colgroup><col style="width:13%"><col><col style="width:11%"><col style="width:27%"></colgroup>
   <tr><th>조 건</th><th>세부항목({{ SC.use_label or '상업용' }})</th><th>격차율</th><th>비고</th></tr>
-  {% for f in SC.factors %}<tr><td class="pre">{{ f.cond }}</td><td style="font-size:8.6pt">{{ f['items'] }}</td><td>{{ '%.2f'|format(f.rate) }}</td><td style="font-size:8.6pt">{{ f.note }}</td></tr>{% endfor %}
-  <tr class="total"><td colspan="2">가치형성요인 비교치 (누계)</td><td>{{ '%.3f'|format(c.value_factor) }}</td><td>-</td></tr>
+  {% for f in SC.factors %}<tr><td class="pre">{{ f.cond }}</td><td style="font-size:8.6pt">{{ f['items'] }}</td><td>{{ (f.rate)|fmt('%.2f') }}</td><td style="font-size:8.6pt">{{ f.note }}</td></tr>{% endfor %}
+  <tr class="total"><td colspan="2">가치형성요인 비교치 (누계)</td><td>{{ (c.value_factor)|fmt('%.3f') }}</td><td>-</td></tr>
 </table>
 {{ op_close(pg.n) }}
 
@@ -437,7 +437,7 @@ table { border-collapse: collapse; width: 100%; }
   <tr><th colspan="3">본 건</th>{% set RF = SC.region_factor is defined %}<th colspan="{{ 7 if RF else 6 }}">거래사례비교법에 따른 시산가액(단가) 산정</th><th rowspan="3">산정가액<br>(원)</th><th rowspan="3">시산가액<br>(원)</th></tr>
   <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">{% if d.units[0].dong %}동/{% endif %}층/<br>호수</th><th rowspan="2">전유<br>면적(㎡)</th><th colspan="2">거래사례</th><th rowspan="2">사정<br>보정</th><th rowspan="2">시점<br>수정</th>{% if RF %}<th rowspan="2">지역<br>요인</th>{% endif %}<th rowspan="2">{{ '개별<br>요인'|safe if RF else '가치<br>형성<br>요인'|safe }}</th><th rowspan="2">산정단가<br>(원/전유㎡)</th></tr>
   <tr><th>번호</th><th>단가<br>(원/전유㎡)</th></tr>
-  {% for r in c.sc_rows %}<tr><td>{{ r.unit.code }}</td><td>{% if r.unit.dong %}{{ r.unit.dong }}/<br>{% endif %}{{ r.unit.floor }}/<br>{{ r.unit.ho }}</td><td>{{ r.unit.area|area }}</td><td>{{ SC.selected }}</td><td>{{ r.case_unit|won }}</td><td>{{ '%.3f'|format(SC.situation_factor) }}</td><td>{{ '%.5f'|format(c.time_factor) }}</td>{% if RF %}<td>{{ '%.3f'|format(SC.region_factor) }}</td>{% endif %}<td>{{ '%.3f'|format(c.value_factor) }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.computed|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
+  {% for r in c.sc_rows %}<tr><td>{{ r.unit.code }}</td><td>{% if r.unit.dong %}{{ r.unit.dong }}/<br>{% endif %}{{ r.unit.floor }}/<br>{{ r.unit.ho }}</td><td>{{ r.unit.area|area }}</td><td>{{ SC.selected }}</td><td>{{ r.case_unit|won }}</td><td>{{ (SC.situation_factor)|fmt('%.3f') }}</td><td>{{ (c.time_factor)|fmt('%.5f') }}</td>{% if RF %}<td>{{ (SC.region_factor)|fmt('%.3f') }}</td>{% endif %}<td>{{ (c.value_factor)|fmt('%.3f') }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.computed|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">합계</td><td>{{ c.sc_total_area|area }}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>{% if RF %}<td>-</td>{% endif %}<td>-</td><td>-</td><td>{{ c.sc_total|won }}</td></tr>
 </table>
 <p class="note">※ 산정단가는 {{ SC.unit_round|won }}원 단위 반올림, 시산가액은 {{ SC.value_round|won }}원 미만 절사함.</p>
@@ -480,7 +480,7 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <tr><th rowspan="2">구분</th><th rowspan="2">지역</th><th colspan="{{ INC.vacancy_stats.labels|length }}">공실률(%)</th><th rowspan="2">연간<br>평균</th></tr>
   <tr>{% for l in INC.vacancy_stats.labels %}<th>{{ l }}</th>{% endfor %}</tr>
-  <tr><td>{{ INC.vacancy_stats.kind }}</td><td>{{ INC.vacancy_stats.region }}</td>{% for v in INC.vacancy_stats['values'] %}<td>{{ '%.2f'|format(v) }}</td>{% endfor %}<td>{{ '%.2f'|format(CI.vacancy_avg) }}</td></tr>
+  <tr><td>{{ INC.vacancy_stats.kind }}</td><td>{{ INC.vacancy_stats.region }}</td>{% for v in INC.vacancy_stats['values'] %}<td>{{ (v)|fmt('%.2f') }}</td>{% endfor %}<td>{{ (CI.vacancy_avg)|fmt('%.2f') }}</td></tr>
 </table>
 <div class="src">(출처 : 한국부동산원 부동산통계시스템)</div>
 <p class="ind">영업경비에는 제세공과금, 보험료, 유지관리비, 감가상각비 등 임대 부동산에 관리에 있어 발생하는 실제 비용을 말하며, 인근 유사부동산의 실제 영업경비 지출내역 등을 고려하여 유효총수익의 <b>&lt;{{ INC.opex_rate }}%&gt;</b> 수준으로 적용하였음.</p>
@@ -493,7 +493,7 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <tr><th>항목명</th><th>CD유통<br>수익률</th><th>국고채<br>(1년)</th><th>국고채<br>(3년)</th><th>국고채<br>(5년)</th><th>회사채<br>(장외3년,<br>AA-등급)</th><th>회사채<br>(장외3년,<br>BBB-등급)</th></tr>
   <tr><th>단위</th>{% for i in range(6) %}<th style="font-weight:400">연%</th>{% endfor %}</tr>
-  {% for r in INC.interest.rows %}<tr>{% for v in r %}<td>{% if loop.first %}{{ v }}{% else %}{{ '%.2f'|format(v) }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  {% for r in INC.interest.rows %}<tr>{% for v in r %}<td>{% if loop.first %}{{ v }}{% else %}{{ (v)|fmt('%.2f') }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </table>
 <div class="src">(출처 : 한국은행 경제통계시스템)</div>
 <h5 class="ssub">2) 집합상가의 수익률</h5>
@@ -501,7 +501,7 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <tr><th rowspan="2">구분</th><th rowspan="2">지역</th><th colspan="{{ RT.labels|length }}">투자수익률(%)</th><th rowspan="2">연간<br>환산</th><th colspan="{{ RT.labels|length }}">소득수익률(%)</th><th rowspan="2">연간<br>환산</th></tr>
   <tr>{% for l in RT.labels %}<th class="pre">{{ l }}</th>{% endfor %}{% for l in RT.labels %}<th class="pre">{{ l }}</th>{% endfor %}</tr>
-  <tr><td>집합<br>상가</td><td>{{ INC.vacancy_stats.region }}</td>{% for v in RT.investment %}<td>{{ '%.2f'|format(v) }}</td>{% endfor %}<td>{{ '%.2f'|format(RT.investment_annual) }}%</td>{% for v in RT.income %}<td>{{ '%.2f'|format(v) }}</td>{% endfor %}<td>{{ '%.2f'|format(RT.income_annual) }}%</td></tr>
+  <tr><td>집합<br>상가</td><td>{{ INC.vacancy_stats.region }}</td>{% for v in RT.investment %}<td>{{ (v)|fmt('%.2f') }}</td>{% endfor %}<td>{{ (RT.investment_annual)|fmt('%.2f') }}%</td>{% for v in RT.income %}<td>{{ (v)|fmt('%.2f') }}</td>{% endfor %}<td>{{ (RT.income_annual)|fmt('%.2f') }}%</td></tr>
 </table>
 <div class="src">(출처 : 한국부동산원 부동산통계시스템)</div>
 <h5 class="ssub">3) 환원율의 결정</h5>

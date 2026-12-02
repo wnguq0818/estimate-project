@@ -12,6 +12,7 @@ import argparse
 import base64
 import json
 import math
+import re
 import mimetypes
 import subprocess
 import sys
@@ -81,13 +82,39 @@ def round_to(x, unit, mode="round"):
     return round(x / unit) * unit
 
 
+MISSING = "★입력필요"
+
+
+def is_date(d):
+    return isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) is not None
+
+
+def fmt(x, spec):
+    """'%.5f' 등 서식 적용. 값이 비어 있으면 ★ 표시 (초안 단계)."""
+    return "★" if x is None else spec % x
+
+
+def mul(*xs):
+    """곱셈. 하나라도 비어 있으면 None (초안에서 값이 없을 때)."""
+    if any(x is None for x in xs):
+        return None
+    out = 1.0
+    for x in xs:
+        out *= x
+    return out
+
+
 def dotted(d):
     """'2025-09-17' -> '2025. 09. 17'."""
+    if not is_date(d):
+        return d
     y, m, dd = d.split("-")
     return f"{y}. {m}. {dd}"
 
 
 def long_date(d):
+    if not is_date(d):
+        return d
     y, m, dd = d.split("-")
     return f"{y}년 {m}월 {dd}일"
 
@@ -111,38 +138,39 @@ def img_src(path, base):
 
 # ---------------------------------------------------------------- 계산
 def compute(d):
+    """계산. 사례·지수·격차율 등이 아직 비어 있으면 해당 결과를 None으로 두고 초안을 만든다."""
     sc = d["sales_comparison"]
     inc = d.get("income")
     calc = {}
 
     tm = sc["time"]
-    t = 1.0
     terms = []
     if tm.get("method") == "index":
         # 시점수정치: 기준시점 지수 / 거래시점 지수
-        t = tm["base_index"] / tm["trade_index"]
-    for q in ([] if tm.get("method") == "index" else tm["quarters"]):
+        t = (tm["base_index"] / tm["trade_index"]
+             if tm.get("base_index") is not None and tm.get("trade_index") else None)
+    else:
         # 시점수정치: Π(1 + 분기수익률 × 경과일수/분기일수)
-        r = q["rate"] / 100
-        if q["days"] == q["total"]:
-            terms.append(f"(1+{r:.4f})".replace("+0.0000", "+0"))
-            t *= 1 + r
-        else:
-            terms.append(f"(1+{r:.4f}*{q['days']}/{q['total']})".replace("+0.0000*", "+0*"))
-            t *= 1 + r * q["days"] / q["total"]
-    time_factor = round(t, 5)
+        t = 1.0
+        for q in tm["quarters"]:
+            r = q["rate"] / 100
+            if q["days"] == q["total"]:
+                terms.append(f"(1+{r:.4f})".replace("+0.0000", "+0"))
+                t *= 1 + r
+            else:
+                terms.append(f"(1+{r:.4f}*{q['days']}/{q['total']})".replace("+0.0000*", "+0*"))
+                t *= 1 + r * q["days"] / q["total"]
+    time_factor = None if t is None else round(t, 5)
     calc["time_factor"] = time_factor
-    calc["time_pct"] = f"{(time_factor - 1) * 100:.3f}%"
+    calc["time_pct"] = "★" if t is None else f"{(time_factor - 1) * 100:.3f}%"
     calc["time_formula"] = "*".join(terms)
 
     # 가치형성요인 비교치 (누계)
-    v = 1.0
-    for f in sc["factors"]:
-        v *= f["rate"]
-    value_factor = round(v, 3)
+    v = mul(*[f["rate"] for f in sc["factors"]])
+    value_factor = None if v is None else round(v, 3)
     calc["value_factor"] = value_factor
 
-    selected = next(x for x in sc["trades"] if x["no"] == sc["selected"])
+    selected = next((x for x in sc["trades"] if x["no"] == sc["selected"]), {})
     calc["selected"] = selected
 
     # 비준단가·비준가액 (물건별)
@@ -150,21 +178,21 @@ def compute(d):
     total_area = 0
     total_value = 0
     for u in d["units"]:
-        raw_unit = (selected["unit"] * sc["situation_factor"] * time_factor
-                    * sc.get("region_factor", 1.0) * value_factor)
-        unit_price = round_to(raw_unit, sc.get("unit_round", 10000))
-        computed = unit_price * u["area"]
-        value = round_to(computed, sc.get("value_round", 1000000), "floor")
-        rows.append({"unit": u, "case_unit": selected["unit"], "raw_unit": raw_unit, "unit_price": unit_price,
-                     "computed": computed, "value": value})
-        total_area += u["area"]
-        total_value += value
+        raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
+                       sc.get("region_factor", 1.0), value_factor)
+        unit_price = None if raw_unit is None else round_to(raw_unit, sc.get("unit_round", 10000))
+        computed = mul(unit_price, u["area"])
+        value = None if computed is None else round_to(computed, sc.get("value_round", 1000000), "floor")
+        rows.append({"unit": u, "case_unit": selected.get("unit"), "raw_unit": raw_unit,
+                     "unit_price": unit_price, "computed": computed, "value": value})
+        total_area = None if total_area is None or u["area"] is None else total_area + u["area"]
+        total_value = None if total_value is None or value is None else total_value + value
     calc["sc_rows"] = rows
     calc["sc_total_area"] = total_area
     calc["sc_total"] = total_value
 
     calc["final"] = total_value
-    calc["final_korean"] = korean_amount(total_value)
+    calc["final_korean"] = "★미산정" if total_value is None else korean_amount(total_value)
     calc["income"] = None
     if not inc:
         return calc
@@ -188,8 +216,6 @@ def compute(d):
                           vacancy_avg=sum(vs) / len(vs))
 
     # 최종 감정평가액 = 거래사례비교법 시산가액
-    calc["final"] = total_value
-    calc["final_korean"] = korean_amount(total_value)
     return calc
 
 
@@ -198,15 +224,18 @@ def build(data_path: Path, html_only=False):
     d = json.loads(data_path.read_text(encoding="utf-8"))
     # 감정서번호: GY접수연도-접수월일-일련번호(3자리), 예) GY2025-0918-001
     rpt = d["report"]
-    y, m, dd = rpt["received_date"].split("-")
-    rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
+    if is_date(rpt.get("received_date")):
+        y, m, dd = rpt["received_date"].split("-")
+        rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
+    else:
+        rpt["number"] = f"GY접수일미입력-{int(rpt.get('seq', 1)):03d}"
     calc = compute(d)
     base = data_path.parent.parent  # appraisal_report/
 
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True,
                       trim_blocks=True, lstrip_blocks=True)
     env.filters.update(won=won, num=num, area=area, dotted=dotted, long_date=long_date,
-                       nl2br=nl2br, korean=korean_amount)
+                       nl2br=nl2br, korean=korean_amount, fmt=fmt)
     env.globals["img"] = lambda p: img_src(p, base)
 
     html = env.get_template("report.html.j2").render(d=d, c=calc)
@@ -217,7 +246,10 @@ def build(data_path: Path, html_only=False):
     html_path.write_text(html, encoding="utf-8")
     print(f"HTML: {html_path}")
 
-    print(f"감정평가액: {won(calc['final'])}원 ({calc['final_korean']}원정)")
+    if calc["final"] is None:
+        print("감정평가액: 미산정 (초안 — ★ 표시 항목을 채우면 계산됩니다)")
+    else:
+        print(f"감정평가액: {won(calc['final'])}원 ({calc['final_korean']}원정)")
     print(f"  시점수정치 {calc['time_factor']}, 가치형성요인 {calc['value_factor']}"
           + (f", 수익가액 {won(calc['income']['value'])}원" if calc["income"] else ""))
 
