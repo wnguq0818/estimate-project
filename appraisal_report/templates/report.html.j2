@@ -228,13 +228,13 @@ table { border-collapse: collapse; width: 100%; }
     <tr><th>공 부</th><th>사 정</th></tr>
     {% set nf = CX.floor_areas|length + 1 %}
     <tr><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.si_do }}<br>{{ CX.si_gun_gu }}<br>{{ CX.dong }}<br><br>[도로명주소]<br>{{ CX.road_short|join('<br>')|safe }}</td>
-      <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.jibun }}<br>{{ CX.building_name }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.main_use }}</td>
+      <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.jibun }}<br>{{ (CX.registry_name or CX.building_name)|nl2br }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.main_use }}</td>
       <td style="padding-top:3mm;padding-bottom:2mm">{{ CX.structure }}<br>{{ CX.roof }}<br>{{ CX.floors_text }}</td><td></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" class="pre">{{ CX.spec_note or '' }}</td></tr>
     {% for f in CX.floor_areas %}<tr><td>{{ f[0] }}</td><td class="r">{{ f[1]|area }}</td></tr>{% endfor %}
     <tr><td style="padding-top:5mm">1</td><td style="padding-top:5mm">{{ CX.dong }}</td><td style="padding-top:5mm">{{ CX.jibun }}</td><td style="padding-top:5mm">{{ CX.land_category }}</td><td style="padding-top:5mm">{{ CX.zoning }}</td><td class="r" style="padding-top:5mm">{{ CX.land_area|area }}</td><td></td><td></td><td></td></tr>
     {% for u in d.units %}{% set row = c.sc_rows[loop.index0] %}
     <tr><td style="padding-top:5mm">{{ u.code }}</td><td></td><td></td><td></td>
-      <td style="padding-top:5mm">(내)<br>{{ u.structure }}<br>{{ u.label }}<br><br>1 {{ u.land_right_kind }}</td>
+      <td style="padding-top:5mm">(내)<br>{{ u.structure }}<br>{{ u.spec_label or u.label }}<br><br>1 {{ u.land_right_kind }}</td>
       <td class="r" style="padding-top:5mm"><br><br>{{ u.area|area }}<br><br><span style="display:inline-block;text-align:center;line-height:1.25">{{ u.land_right_num|area }}<br><span style="border-top:1px solid #333;display:block">{{ u.land_right_den|area }}</span></span></td>
       <td class="r" style="padding-top:5mm"><br><br>{{ u.area|area }}<br><br><br>{{ u.land_right_num|area }}</td>
       <td class="r" style="padding-top:5mm"><br><br>{{ row.value|won }}</td>
