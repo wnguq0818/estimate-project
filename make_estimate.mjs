@@ -80,7 +80,7 @@ th { background: #d9d9d9; font-weight: 700; }
 <div class="docno">${esc(inp.docno)}</div>
 <table class="info">
 <tr><th>의뢰처</th><td>${esc(inp.client ?? "-")}</td></tr>
-<tr class="sep"><th>담당자</th><td>감정평가사사무소 경율 이민수 대표 감정평가사</td></tr>
+<tr class="sep"><th>담당자</th><td>이민수 대표 감정평가사</td></tr>
 <tr><th>소재지</th><td>${esc(inp.address)}</td></tr>
 <tr><th class="n">예상감정평가액</th><td>${share ? `${eok(base)} (전체 ${eok(inp.value)} 중 ${esc(share.label)} 지분)` : `${eok(inp.value)}${inp.items.length > 1 ? " (토지·건물 일괄)" : ""}`}</td></tr>
 <tr><th class="n">예상수수료</th><td>${man.toLocaleString("ko-KR")}만원</td></tr>
