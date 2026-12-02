@@ -359,7 +359,7 @@ table { border-collapse: collapse; width: 100%; }
 {{ op_open() }}
 <h4 class="sub">마. 시점수정</h4>
 {% if SC.time.method == 'index' %}
-<div class="bullet">비교거래사례{{ SC.selected }} 기준</div>
+<div class="bullet">비교거래사례 {{ SC.selected }} 기준</div>
 <p class="ind" style="margin-top:0">본건은 {{ SC.time.reason_subject or '주거용부동산' }}으로서 인근지역 내 가격변동추이를 적절히 반영하는 것으로 판단되는 한국부동산원 “{{ SC.time.index_name }}”를 기준으로 비교 거래사례의 거래시점으로부터 기준시점까지의 시점수정치를 산정하였음.</p>
 <div class="src">[출처 : {{ SC.time.source }}]</div>
 <table class="tbl">
@@ -369,7 +369,7 @@ table { border-collapse: collapse; width: 100%; }
   <tr><td>{{ SC.time.base_month }}</td><td>{{ SC.time.base_index if SC.time.base_index is not none else '★' }}</td></tr>
 </table>
 {% else %}
-<div class="bullet">비교거래사례{{ SC.selected }} 기준</div>
+<div class="bullet">비교거래사례 {{ SC.selected }} 기준</div>
 <p class="ind" style="margin-top:0">한국부동산원이 조사·발표하는 “{{ SC.time.index_name }}”을 활용하여 시점수정치를 산정하였음.</p>
 <table class="tbl">
   <colgroup><col style="width:17%"><col style="width:16%"><col style="width:19%"><col></colgroup>
@@ -413,12 +413,12 @@ table { border-collapse: collapse; width: 100%; }
 <h4 class="sub">사. 거래사례비교법에 의한 비준가액</h4>
 <table class="tbl" style="font-size:8.6pt">
   <tr><th colspan="3">본 건</th>{% set RF = SC.region_factor is defined %}<th colspan="{{ 7 if RF else 6 }}">거래사례비교법에 따른 시산가액(단가) 산정</th><th rowspan="3">산정가액<br>(원)</th><th rowspan="3">시산가액<br>(원)</th></tr>
-  <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">{% if d.units[0].dong %}동/{% endif %}층/<br>호수</th><th rowspan="2">전유<br>면적(㎡)</th><th colspan="2">거래사례</th><th rowspan="2">사정<br>보정</th><th rowspan="2">시점<br>수정</th>{% if RF %}<th rowspan="2">지역<br>요인</th>{% endif %}<th rowspan="2">{{ '개별<br>요인'|safe if RF else '가치<br>형성<br>요인'|safe }}</th><th rowspan="2">산정단가<br>(원/전유㎡)</th></tr>
+  <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">{% if d.units[0].dong %}동/{% endif %}층/<br>호수</th><th rowspan="2">전유<br>면적(㎡)</th><th colspan="2">거래사례</th><th rowspan="2">사정<br>보정</th><th rowspan="2">시점<br>수정</th>{% if RF %}<th rowspan="2">지역<br>요인</th>{% endif %}<th rowspan="2">{{ '개별<br>요인'|safe if RF else '가치<br>형성<br>요인'|safe }}</th><th rowspan="2">결정단가<br>(원/전유㎡)</th></tr>
   <tr><th>번호</th><th>단가<br>(원/전유㎡)</th></tr>
   {% for r in c.sc_rows %}<tr><td>{{ r.unit.code }}</td><td>{% if r.unit.dong %}{{ r.unit.dong }}/<br>{% endif %}{{ r.unit.floor }}/<br>{{ r.unit.ho }}</td><td>{{ r.unit.area|area }}</td><td>{{ SC.selected }}</td><td>{{ r.case_unit|won }}</td><td>{{ (SC.situation_factor)|fmt('%.3f') }}</td><td>{{ (c.time_factor)|fmt('%.5f') }}</td>{% if RF %}<td>{{ (SC.region_factor)|fmt('%.3f') }}</td>{% endif %}<td>{{ (c.value_factor)|fmt('%.3f') }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.computed|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">합계</td><td>{{ c.sc_total_area|area }}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>{% if RF %}<td>-</td>{% endif %}<td>-</td><td>-</td><td>{{ c.sc_total|won }}</td></tr>
 </table>
-<p class="note">※ 산정단가는 {{ SC.unit_round|won }}원 단위 반올림, 시산가액은 {% if SC.value_sig_digits %}유효숫자 {{ SC.value_sig_digits }}자리로 반올림함.{% else %}{{ SC.value_round|won }}원 미만 절사함.{% endif %}</p>
+<p class="note">※ 결정단가는 산정단가({% for r in c.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %})를 {{ SC.unit_round|won }}원 단위로 반올림, 시산가액은 {% if SC.value_sig_digits %}유효숫자 {{ SC.value_sig_digits }}자리로 반올림함.{% else %}{{ SC.value_round|won }}원 미만 절사함.{% endif %}</p>
 {% if INC %}
 <h3 class="sec" style="margin-top:9mm">2. 수익환원법에 의한 시산가액 산출</h3>
 <h4 class="sub">가. 개요</h4>
