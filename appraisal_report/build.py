@@ -182,7 +182,14 @@ def compute(d):
                        sc.get("region_factor", 1.0), value_factor)
         unit_price = None if raw_unit is None else round_to(raw_unit, sc.get("unit_round", 10000))
         computed = mul(unit_price, u["area"])
-        value = None if computed is None else round_to(computed, sc.get("value_round", 1000000), "floor")
+        if computed is None:
+            value = None
+        elif sc.get("value_sig_digits"):
+            # 유효숫자 n자리로 반올림 (예: 1,498,851,500 → 1,500,000,000)
+            unit = 10 ** (len(str(int(computed))) - sc["value_sig_digits"])
+            value = round_to(computed, unit)
+        else:
+            value = round_to(computed, sc.get("value_round", 1000000), "floor")
         rows.append({"unit": u, "case_unit": selected.get("unit"), "raw_unit": raw_unit,
                      "unit_price": unit_price, "computed": computed, "value": value})
         total_area = None if total_area is None or u["area"] is None else total_area + u["area"]
