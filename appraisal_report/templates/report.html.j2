@@ -362,7 +362,7 @@ table { border-collapse: collapse; width: 100%; }
 {{ op_open() }}
 <h4 class="sub">다. 가격 참고자료</h4>
 <h5 class="ssub">1) 인근지역 유사부동산의 가격수준</h5>
-<p class="ind">상기 거래사례, 평가사례, 인근 부동산중개업소 등을 통한 가격자료 등을 검토할 때, 인근지역 유사부동산의 가격수준은 아래와 같이 파악됨.</p>
+<p class="ind">상기 거래사례, {% if SC.appraisals %}평가사례, {% endif %}인근 부동산중개업소 등을 통한 가격자료 등을 검토할 때, 인근지역 유사부동산의 가격수준은 아래와 같이 파악됨.</p>
 <table class="tbl">
   <tr><th style="width:24%">구 분</th><th>가격수준</th><th style="width:28%">비 고</th></tr>
   {% for p in SC.price_levels %}<tr><td>{{ p.label }}</td><td>{{ p.range }}</td><td class="pre">{{ p.note }}</td></tr>{% endfor %}
@@ -387,8 +387,8 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl">
   <colgroup><col style="width:14%"><col style="width:18%"><col style="width:16%"><col><col style="width:18%"></colgroup>
   <tr><th>사례<br>기호</th><th>구분</th><th>매매가격지수</th><th>산출내역</th><th>상승률(%)</th></tr>
-  <tr><td rowspan="2">거래사례<br>{{ SC.selected }}</td><td>{{ SC.time.trade_month }}</td><td>{{ SC.time.trade_index }}</td><td rowspan="2">{{ SC.time.region }}<br>({{ SC.time.base_index }} - {{ SC.time.trade_index }}) / {{ SC.time.trade_index }} × 100<br>= {{ c.time_pct }} ({{ (c.time_factor)|fmt('%.5f') }})</td><td rowspan="2">{{ c.time_pct }}<br>({{ (c.time_factor)|fmt('%.5f') }})</td></tr>
-  <tr><td>{{ SC.time.base_month }}</td><td>{{ SC.time.base_index }}</td></tr>
+  <tr><td rowspan="2">거래사례<br>{{ SC.selected }}</td><td>{{ SC.time.trade_month }}</td><td>{{ SC.time.trade_index if SC.time.trade_index is not none else '★' }}</td><td rowspan="2">{{ SC.time.region }}<br>({{ SC.time.base_index if SC.time.base_index is not none else '★' }} - {{ SC.time.trade_index if SC.time.trade_index is not none else '★' }}) / {{ SC.time.trade_index if SC.time.trade_index is not none else '★' }} × 100<br>= {{ c.time_pct }} ({{ (c.time_factor)|fmt('%.5f') }})</td><td rowspan="2">{{ c.time_pct }}<br>({{ (c.time_factor)|fmt('%.5f') }})</td></tr>
+  <tr><td>{{ SC.time.base_month }}</td><td>{{ SC.time.base_index if SC.time.base_index is not none else '★' }}</td></tr>
 </table>
 {% else %}
 <div class="bullet">비교거래사례{{ SC.selected }} 기준</div>
@@ -572,7 +572,7 @@ table { border-collapse: collapse; width: 100%; }
   <div class="rule"><i></i><i></i></div>
   <table class="tbl" style="margin:4mm 0 3mm"><tr><th style="width:22%">소 재 지</th><td>{{ CX.jibun_address }} {{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
   <div class="mapbox">{% set src = img(d.maps[key]) %}{% if src %}<img src="{{ src }}">{% else %}<div class="ph">[ {{ title|replace(' ', '') }} 이미지 ]<br>data JSON의 maps.{{ key }} 에 이미지 경로를 넣으면 이 자리에 들어갑니다.</div>{% endif %}</div>
-  <div class="legend"><span>[ 범 례 ]</span><span style="color:#c0392b">■ 본 건</span><span style="color:#3d6b2b">■ 평가사례</span><span style="color:#8e3b6e">■ 거래사례</span></div>
+  <div class="legend"><span>[ 범 례 ]</span><span style="color:#c0392b">■ 본 건</span>{% if SC.appraisals %}<span style="color:#3d6b2b">■ 평가사례</span>{% endif %}<span style="color:#8e3b6e">■ 거래사례</span></div>
 </section>
 {% endfor %}
 
