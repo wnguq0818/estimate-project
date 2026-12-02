@@ -161,7 +161,6 @@ table { border-collapse: collapse; width: 100%; }
         <tr><td class="k"><span>건명</span> :</td><td class="v">{{ R.title }}</td></tr>
         <tr><td class="k"><span>의뢰인</span> :</td><td class="v">{{ R.client }}</td></tr>
         <tr><td class="k"><span>감정서번호</span> :</td><td class="v">{{ R.number }}</td></tr>
-        <tr><td class="k"><span>기준시점</span> :</td><td class="v">{{ R.base_date|long_date }}</td></tr>
       </table>
     </div>
   </div>
@@ -188,8 +187,8 @@ table { border-collapse: collapse; width: 100%; }
     <p>본인은 감정평가에 관한 법규를 준수하고 감정평가이론에 따라 성실하고 공정하게 이 감정평가서를 작성하였기에 서명날인합니다.</p>
     <div class="sign">
       <div class="who"><b>감정평가사</b><br>{{ O.appraiser }}</div>
-      <div class="sigimg">{% if img(O.signature_image) %}<img src="{{ img(O.signature_image) }}">{% else %}(서명){% endif %}</div>
-      <div class="seal">{% if img(O.seal_image) %}<img src="{{ img(O.seal_image) }}">{% else %}(인){% endif %}</div>
+      {% if img(O.signature_image) %}<div class="sigimg" style="border:0"><img src="{{ img(O.signature_image) }}"></div>{% endif %}
+      {% if img(O.seal_image) %}<div class="seal" style="border:0"><img src="{{ img(O.seal_image) }}"></div>{% endif %}
     </div>
   </div>
 
@@ -247,7 +246,8 @@ table { border-collapse: collapse; width: 100%; }
 <p class="ind">가. 본건은 「감정평가에 관한 규칙」 제5조 제1항의 “{{ R.value_basis }}”를 기준으로 하였음.</p>
 <p class="ind">나. {% if R.conditions in ['-', '', None] %}별도의 감정평가 조건은 없음.{% else %}{{ R.conditions }}{% endif %}</p>
 <h3 class="sec">4. 기준시점 결정 및 그 이유</h3>
-<p class="ind">「감정평가에 관한 규칙」 제9조 제2항에 따라 가격조사완료일인 <span class="hl">{{ R.base_date|long_date }}</span>을 기준시점으로 결정함.</p>
+{% if R.base_date_basis == '제시' %}<p class="ind">「감정평가에 관한 규칙」 제9조 제2항 단서에 따라 기준시점이 미리 정해진 경우로서 그 날짜에 가격조사가 가능하므로, 귀 제시일인 <span class="hl">{{ R.base_date|long_date }}</span>을 기준시점으로 결정함.</p>
+{% else %}<p class="ind">「감정평가에 관한 규칙」 제9조 제2항에 따라 가격조사완료일인 <span class="hl">{{ R.base_date|long_date }}</span>을 기준시점으로 결정함.</p>{% endif %}
 <h3 class="sec">5. 실지조사 실시기간 및 내용</h3>
 <p class="ind">「감정평가에 관한 규칙」 제10조 제1항에 따라 본건 감정평가를 위한 실지조사는 {{ R.survey_date|long_date }}에 시행하여 대상물건의 현황 등을 직접 조사하고 가격자료를 수집하여 분석하였음.</p>
 <h3 class="sec">6. 감정평가방법</h3>
