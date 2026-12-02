@@ -592,7 +592,7 @@ table { border-collapse: collapse; width: 100%; }
     {% else %}<div class="ph">[ {{ title|replace(' ', '') }} 이미지 ]<br>data JSON의 maps.{{ key }} 에 이미지 경로를 넣으면 이 자리에 들어갑니다.</div>{% endif %}</div>
   {% set LG = d.maps.legend if d.maps.legend is defined else ['본건', '평가사례', '거래사례'] %}
   {% set LC = {'본건': '#e0201b', '평가사례': '#3d6b2b', '거래사례': '#8e3b6e'} %}
-  {% if LG %}<div class="legend"><span>[ 범 례 ]</span>{% for k in LG %}{% if k != '평가사례' or SC.appraisals %}<span style="color:{{ LC.get(k, '#333') }}">■ {{ k|replace('본건', '본 건') }}</span>{% endif %}{% endfor %}</div>{% endif %}
+  {% if LG %}<div class="legend"><span>[ 범 례 ]</span>{% for k in LG %}<span style="color:{{ LC.get(k, '#333') }}">■ {{ k|replace('본건', '본 건') }}</span>{% endfor %}</div>{% endif %}
 </section>
 {% endfor %}
 
