@@ -39,7 +39,6 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 .submit {{ text-align: center; margin-top: 6mm; line-height: 2.1; }}
 .sign {{ text-align: center; margin-top: 2mm; }}
 .sign .firm {{ font-size: 20pt; font-weight: 800; letter-spacing: 3pt; }}
-.sign .firm em {{ font-style: normal; color: var(--green); }}
 .sign .rep {{ font-size: 13pt; font-weight: 700; letter-spacing: 5pt; margin-top: 2mm; }}
 .foot {{ margin-top: auto; padding-top: 3mm; border-top: 0.3mm solid var(--gold-lt); text-align: center; font-size: 8.8pt; line-height: 1.8; color: #444; }}
 </style></head><body><div class="sheet">
@@ -68,7 +67,7 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 <tr><th>총 수수료(d+e)</th><td class="amt hl">{w(tot)}</td><td class="note">부가가치세 포함</td></tr>
 </table>
 <div class="submit">상기와 같이 견적서를 제출합니다<br>{e(d['date'])}</div>
-<div class="sign"><div class="firm">감정평가사사무소 <em>경율</em></div><div class="rep">대표 감정평가사&nbsp;&nbsp;이 민 수</div></div>
+<div class="sign"><div class="firm">감정평가사사무소 경율</div><div class="rep">대표 감정평가사&nbsp;&nbsp;이 민 수</div></div>
 <div class="foot">TEL. 02-1666-8499&nbsp;&nbsp;&nbsp;&nbsp;H.P. 010-2295-5301<br>경기도 시흥시 거북섬둘레길 34, 더오션2 3층 306호<br>카카오뱅크 3333-05-6170233</div>
 </div>
 </div></body></html>'''
