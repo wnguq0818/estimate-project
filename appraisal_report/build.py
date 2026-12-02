@@ -136,6 +136,23 @@ def img_src(path, base):
     return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
 
+def group_floors(floors):
+    """등기 층별 면적 [["1층", 443.174], ["2층", 424.974], ...]에서
+    면적이 같은 연속 층을 "2층 ~ 15층 (각 층)" 한 줄로 묶는다."""
+    out = []
+    i = 0
+    while i < len(floors):
+        j = i
+        while j + 1 < len(floors) and floors[j + 1][1] == floors[i][1]:
+            j += 1
+        if j > i:
+            out.append([f"{floors[i][0]} ~ {floors[j][0]} (각 층)", floors[i][1]])
+        else:
+            out.append(list(floors[i]))
+        i = j + 1
+    return out
+
+
 # ---------------------------------------------------------------- 계산
 def compute(d):
     """계산. 사례·지수·격차율 등이 아직 비어 있으면 해당 결과를 None으로 두고 초안을 만든다."""
@@ -236,6 +253,9 @@ def build(data_path: Path, html_only=False):
         rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
     else:
         rpt["number"] = f"GY접수일미입력-{int(rpt.get('seq', 1)):03d}"
+    cx = d["complex"]
+    if cx.get("floors_registry"):
+        cx["floor_areas"] = group_floors(cx["floors_registry"])
     calc = compute(d)
     base = data_path.parent.parent  # appraisal_report/
 
