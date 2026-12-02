@@ -120,6 +120,10 @@ table { border-collapse: collapse; width: 100%; }
 .spec td.l { text-align: left; }
 .spec tr.total td { background: var(--total); border-top: 1px solid #555; border-bottom: 1px solid #555; font-weight: 800; padding: 1.5mm; vertical-align: middle; }
 .spec tr.fill td { height: 100%; }
+.spec .ln { height: 5.4mm; line-height: 5.4mm; white-space: nowrap; }
+.spec .ln.c { text-align: center; }
+.spec .brkwrap { position: relative; padding-right: 3.2mm; }
+.spec .brkwrap .brk { position: absolute; right: 0; top: calc(5.4mm * 2.5); height: calc(5.4mm * 3); width: 2mm; border: 1px solid #333; border-left: 0; }
 
 /* 위치도·사진 */
 .mapbox { border: 1px solid var(--line); height: 198mm; display: flex; align-items: center; justify-content: center; background: var(--soft-2); overflow: hidden; }
@@ -233,12 +237,14 @@ table { border-collapse: collapse; width: 100%; }
     {% for f in CX.floor_areas %}<tr><td>{{ f[0] }}</td><td class="r">{{ f[1]|area }}</td></tr>{% endfor %}
     <tr><td style="padding-top:5mm">1</td><td style="padding-top:5mm">{{ CX.dong }}</td><td style="padding-top:5mm">{{ CX.jibun }}</td><td style="padding-top:5mm">{{ CX.land_category }}</td><td style="padding-top:5mm">{{ CX.zoning }}</td><td class="r" style="padding-top:5mm">{{ CX.land_area|area }}</td><td></td><td></td><td></td></tr>
     {% for u in d.units %}{% set row = c.sc_rows[loop.index0] %}
-    <tr><td style="padding-top:5mm">{{ u.code }}</td><td></td><td></td><td></td>
-      <td style="padding-top:5mm">(내)<br>{{ u.structure }}<br>{{ u.spec_label or u.label }}<br><br>1 {{ u.land_right_kind }}</td>
-      <td class="r" style="padding-top:5mm"><br><br>{{ u.area|area }}<br><br><span style="display:inline-block;text-align:center;line-height:1.25">{{ u.land_right_num|area }}<br><span style="border-top:1px solid #333;display:block">{{ u.land_right_den|area }}</span></span></td>
-      <td class="r" style="padding-top:5mm"><br><br>{{ u.area|area }}<br><br><br>{{ u.land_right_num|area }}</td>
-      <td class="r" style="padding-top:5mm"><br><br>{{ row.value|won }}</td>
-      <td class="l pre" style="padding-top:5mm"><br><br>{{ u.spec_note or '비준가액' }}</td></tr>
+    {# 줄 맞춤: 0 (내) / 1 구조 / 2 전유 / 3 빈 줄 / 4 대지권 분자 / 5 구분선·대지권 / 6 분모 #}
+    {% set notes = (u.spec_note or '비준가액').split('\n') %}
+    <tr><td style="padding-top:5mm"><div class="ln">{{ u.code }}</div></td><td></td><td></td><td></td>
+      <td style="padding-top:5mm"><div class="ln">(내)</div><div class="ln">{{ u.structure }}</div><div class="ln">{{ u.spec_label or u.label }}</div><div class="ln"></div><div class="ln"></div><div class="ln">1 {{ u.land_right_kind }}</div><div class="ln"></div></td>
+      <td class="r" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln c">{{ u.land_right_num|area }}</div><div class="ln c">-----------</div><div class="ln c">{{ u.land_right_den|area }}</div></td>
+      <td class="r" style="padding-top:5mm"><div class="brkwrap"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_num|area }}</div><div class="ln"></div><span class="brk"></span></div></td>
+      <td class="r" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ row.value|won }}</div></td>
+      <td class="l" style="padding-top:5mm"><div class="ln"></div><div class="ln"></div>{% for n in notes %}<div class="ln">{{ n }}</div>{% endfor %}</td></tr>
     {% endfor %}
     <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>
     <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
