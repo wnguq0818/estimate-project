@@ -23,7 +23,7 @@ python3 build.py data/sample_apartment.json    # 아파트(구분건물) 예시
 | 감정평가액 한글 | 150,000,000 → 일억오천만원정 |
 
 ## 새 감정서를 만들 때
-1. `data/` 의 예시 중 비슷한 유형을 복사해 새 JSON을 만듭니다.
+1. `data/` 의 예시 중 비슷한 유형을 복사해 `cases/` 폴더에 새 JSON을 만듭니다. `cases/`와 그 결과 PDF는 소유자 정보 등이 들어 있어 git에 올라가지 않습니다(.gitignore).
 2. `report.received_date`(접수일, `YYYY-MM-DD`)와 `report.seq`(그날 접수 순번)를 넣으면 감정서번호가 `GY접수연도-접수월일-순번` 형식으로 자동으로 붙습니다. 예) 2025-09-18 첫 번째 접수 → `GY2025-0918-001`. 결과 파일 이름도 이 번호로 저장됩니다.
 3. `office`의 감정평가사 이름·전화·팩스·주소를 실제 값으로 바꾸고, 서명·인장 이미지가 있으면 `signature_image`, `seal_image`에 경로를 넣습니다 (없으면 날인란이 비어 있음).
 4. 위치도는 `maps.wide`, `maps.detail`, 사진은 `photos[].file`에 이미지 경로를 넣습니다 (`images/` 폴더 권장). `photos_per_page`는 2(세로 2장) 또는 4(2×2).
