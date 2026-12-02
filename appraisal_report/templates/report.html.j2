@@ -527,6 +527,18 @@ table { border-collapse: collapse; width: 100%; }
 <p style="text-align:right;margin-top:4mm;font-weight:700">감정평가액 : {{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</p>
 {{ op_close(pg.n) }}
 
+{# ============================================================ 요항표 #}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title">({{ R.property_kind }}) 감정평가요항표</div>
+  <div class="rule"><i></i><i></i></div>
+  <table class="tbl" style="margin-top:6mm;font-size:9.6pt">
+    <colgroup><col style="width:24%"><col></colgroup>
+    <tr><th>기 재 사 항</th><th>내 역</th></tr>
+    {% for k, v in d.summary_items %}<tr style="height:{{ 19 if d.summary_items|length <= 9 else 13 }}mm"><th class="pre" style="background:var(--soft-2);font-weight:700">{{ k }}</th><td class="l pre" style="line-height:1.75;padding:2.5mm 3mm">{{ v }}</td></tr>{% endfor %}
+  </table>
+</section>
+
 {# ============================================================ 명세표 #}
 <section class="page">
   <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
@@ -556,18 +568,6 @@ table { border-collapse: collapse; width: 100%; }
     {% endfor %}
     <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>
     <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
-  </table>
-</section>
-
-{# ============================================================ 요항표 #}
-<section class="page">
-  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
-  <div class="form-title">({{ R.property_kind }}) 감정평가요항표</div>
-  <div class="rule"><i></i><i></i></div>
-  <table class="tbl" style="margin-top:6mm;font-size:9.6pt">
-    <colgroup><col style="width:24%"><col></colgroup>
-    <tr><th>기 재 사 항</th><th>내 역</th></tr>
-    {% for k, v in d.summary_items %}<tr style="height:{{ 19 if d.summary_items|length <= 9 else 13 }}mm"><th class="pre" style="background:var(--soft-2);font-weight:700">{{ k }}</th><td class="l pre" style="line-height:1.75;padding:2.5mm 3mm">{{ v }}</td></tr>{% endfor %}
   </table>
 </section>
 
