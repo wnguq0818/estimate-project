@@ -22,14 +22,14 @@ body {{ font-family: "NanumGothic", sans-serif; font-size: 10pt; color: #222; }}
 .frame {{ flex: 1; border: 0.3mm solid var(--gold); border-top: none; padding: 0 12mm 6mm; display: flex; flex-direction: column; }}
 .meta {{ display: flex; justify-content: space-between; font-size: 8.5pt; color: #777; margin-top: 5mm; }}
 .meta b {{ color: var(--green); }}
-h1 {{ text-align: center; font-size: 25pt; font-weight: 800; letter-spacing: 9pt; margin: 7mm 0 1.5mm; color: #1d1d1d; }}
+h1 {{ text-align: center; font-size: 25pt; font-weight: 800; letter-spacing: 9pt; margin: 5mm 0 1.5mm; color: #1d1d1d; }}
 .sub {{ text-align: center; font-size: 10pt; letter-spacing: 4pt; color: var(--green); }}
 .rule {{ display: flex; height: 1.2mm; margin: 5mm 0 0; }}
 .rule i {{ width: 22%; background: var(--green); }}
 .rule s {{ flex: 1; background: var(--gold-lt); }}
-.tag {{ align-self: flex-start; background: var(--green); color: #fff; font-weight: 700; font-size: 10pt; padding: 2mm 6mm; border-bottom: 0.8mm solid var(--gold); margin: 5.5mm 0 2.5mm; letter-spacing: 0.5pt; }}
+.tag {{ align-self: flex-start; background: var(--green); color: #fff; font-weight: 700; font-size: 10pt; padding: 2mm 6mm; border-bottom: 0.8mm solid var(--gold); margin: 4.5mm 0 2.2mm; letter-spacing: 0.5pt; }}
 table {{ width: 100%; border-collapse: collapse; border-top: 0.5mm solid var(--green); border-bottom: 0.5mm solid var(--green); }}
-th, td {{ padding: 2.4mm 4mm; border-bottom: 0.25mm solid var(--line); vertical-align: middle; }}
+th, td {{ padding: 2.1mm 4mm; border-bottom: 0.25mm solid var(--line); vertical-align: middle; }}
 tr:last-child th, tr:last-child td {{ border-bottom: none; }}
 th {{ width: 40mm; background: var(--head); text-align: left; font-weight: 700; color: #1f3b34; border-right: 0.25mm solid var(--line); }}
 td.c {{ text-align: center; }}
@@ -37,10 +37,13 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 .fee td.amt {{ text-align: right; width: 34%; }}
 .fee td.note {{ border-left: 0.25mm solid var(--line); text-align: center; font-size: 9pt; line-height: 1.7; color: #444; }}
 .submit {{ text-align: center; margin-top: 6mm; line-height: 2.1; }}
-.sign {{ text-align: center; margin-top: 2mm; }}
+.sign {{ text-align: center; margin-top: 2mm; margin-bottom: 4mm; }}
 .sign .firm {{ font-size: 20pt; font-weight: 800; letter-spacing: 3pt; }}
 .sign .rep {{ font-size: 13pt; font-weight: 700; letter-spacing: 5pt; margin-top: 2mm; }}
-.foot {{ margin-top: auto; padding-top: 3mm; border-top: 0.3mm solid var(--gold-lt); text-align: center; font-size: 8.8pt; line-height: 1.8; color: #444; }}
+.bank {{ margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 5mm; background: var(--cream); border: 0.4mm solid var(--gold); border-left: 2.5mm solid var(--green); padding: 3mm 5mm; }}
+.bank span {{ font-size: 10pt; font-weight: 700; color: var(--green); letter-spacing: 1pt; }}
+.bank b {{ font-size: 14pt; font-weight: 800; color: #111; letter-spacing: 0.5pt; }}
+.foot {{ margin-top: 3mm; padding-top: 3mm; border-top: 0.3mm solid var(--gold-lt); text-align: center; font-size: 8.8pt; line-height: 1.8; color: #444; }}
 </style></head><body><div class="sheet">
 <div class="topbar"></div>
 <div class="frame">
@@ -68,7 +71,8 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 </table>
 <div class="submit">상기와 같이 견적서를 제출합니다<br>{e(d['date'])}</div>
 <div class="sign"><div class="firm">감정평가사사무소 경율</div><div class="rep">대표 감정평가사&nbsp;&nbsp;이 민 수</div></div>
-<div class="foot">TEL. 02-1666-8499&nbsp;&nbsp;&nbsp;&nbsp;H.P. 010-2295-5301<br>경기도 시흥시 거북섬둘레길 34, 더오션2 3층 306호<br>카카오뱅크 3333-05-6170233</div>
+<div class="bank"><span>입금계좌</span><b>카카오뱅크 3333-05-6170233</b></div>
+<div class="foot">TEL. 02-1666-8499&nbsp;&nbsp;&nbsp;&nbsp;H.P. 010-2295-5301<br>경기도 시흥시 거북섬둘레길 34, 더오션2 3층 306호</div>
 </div>
 </div></body></html>'''
 hp = out[:-4] + '.html'
