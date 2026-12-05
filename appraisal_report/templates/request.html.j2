@@ -1,0 +1,103 @@
+{% set R = d.report %}{% set O = d.office %}{% set Q = d.request %}
+{% macro box(on) %}<span class="cb">{{ '☑' if on else '☐' }}</span>{% endmacro %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>감정평가 의뢰서 {{ R.number }} — {{ O.name }}</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: 'NanumSquare', 'NanumBarunGothic', 'Noto Sans KR', 'WenQuanYi Zen Hei', sans-serif; color: #1b1b1b; font-size: 10pt; line-height: 1.55;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; }
+.frame { position: absolute; inset: 10mm; border: 1px solid #c9b07a; }
+.band { position: absolute; left: 10mm; right: 10mm; top: 10mm; height: 11mm; background: #16443a; border-bottom: 2.2mm solid #a8873a; }
+.inner { position: absolute; left: 18mm; right: 18mm; top: 24mm; bottom: 13mm; }
+.top { display: flex; justify-content: space-between; font-size: 8.5pt; color: #8a8a8a; }
+.top b { color: #16443a; }
+h1 { text-align: center; font-size: 20pt; font-weight: 800; letter-spacing: .35em; padding-left: .35em; margin: 3mm 0 0; }
+.en { text-align: center; font-size: 8.5pt; letter-spacing: .4em; color: #16443a; margin-top: .5mm; }
+.rule { height: 3px; display: flex; margin: 2.5mm 0 3.5mm; } .rule i:first-child { flex: 0 0 25%; background: #1b1b1b; } .rule i:last-child { flex: 1; background: #a8873a; opacity: .7; }
+table.f { width: 100%; border-collapse: collapse; border-top: 2px solid #16443a; border-bottom: 2px solid #16443a; }
+.f th, .f td { border: 1px solid #b9c5c0; padding: 1.5mm 3mm; vertical-align: middle; }
+.f th { background: #e7eeeb; font-weight: 700; text-align: center; white-space: nowrap; }
+.f th.w { width: 37mm; }
+.f td.opts { line-height: 1.75; font-size: 9.5pt; }
+.cb { font-family: 'WenQuanYi Zen Hei', 'NanumGothic', sans-serif; font-size: 11pt; margin-right: .6mm; }
+.opt { white-space: nowrap; margin-right: 2mm; }
+.opt.on { font-weight: 800; color: #16443a; }
+.v { font-weight: 700; }
+.agree { border: 1px solid #b9c5c0; border-top: 0; padding: 3mm 6mm 3.5mm; }
+.agree .lead { text-align: center; font-weight: 700; margin-bottom: 1.5mm; }
+.agree .date { text-align: center; margin-bottom: 2.5mm; letter-spacing: .1em; }
+.sign { display: grid; grid-template-columns: 30mm 1fr; row-gap: 1.3mm; margin-left: 24mm; }
+.sign .k { color: #444; letter-spacing: .08em; white-space: nowrap; }
+.sign .val { border-bottom: 1px solid #999; min-height: 5.5mm; display: flex; justify-content: space-between; padding-right: 2mm; }
+.sign .in { color: #888; }
+.owner { border: 1px solid #b9c5c0; border-top: 0; padding: 2.5mm 6mm 3mm; font-size: 9.5pt; }
+.owner .t { font-weight: 700; margin-bottom: 1.5mm; }
+.owner .line { color: #333; }
+.owner .na { color: #16443a; font-weight: 700; margin-left: 2mm; }
+.office { border: 1px solid #b9c5c0; border-top: 0; background: #f4f7f5; text-align: center; padding: 2.5mm 4mm; }
+.office .n { font-size: 15pt; font-weight: 800; letter-spacing: .12em; }
+.office .s { font-size: 8.8pt; color: #444; line-height: 1.55; margin-top: .5mm; }
+table.recv { width: 100%; border-collapse: collapse; border-bottom: 2px solid #16443a; }
+.recv th, .recv td { border: 1px solid #b9c5c0; border-top: 0; padding: 2mm 3mm; text-align: center; }
+.recv th { background: #e7eeeb; width: 22mm; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="frame"></div><div class="band"></div>
+  <div class="inner">
+    <div class="top"><span>{{ R.number }}</span><b>{{ O.name }}</b></div>
+    <h1>부동산 감정평가 의뢰서</h1>
+    <div class="en">APPRAISAL REQUEST</div>
+    <div class="rule"><i></i><i></i></div>
+
+    <table class="f">
+      <tr><th class="w">감정평가 의뢰물건<br>(권리)</th>
+        <td class="opts">{% for o in ['토지', '건물', '단독주택', '아파트', '다세대·연립주택', '상가', '산림', '동산'] %}<span class="opt{{ ' on' if o == Q.kind }}">{{ box(o == Q.kind) }}{{ o }}</span>{% endfor %}<br>
+          <span class="opt">{{ box(false) }}공장(업종 : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span><span class="opt{{ ' on' if Q.kind_other }}">{{ box(Q.kind_other) }}기타({{ Q.kind_other or ' ' * 20 }})</span></td></tr>
+      <tr><th>감정평가 대상 물건<br>(의뢰 물건 소재지)</th><td class="v">{{ R.title }}</td></tr>
+      <tr><th rowspan="2">소 유 자</th><td><span style="color:#444;letter-spacing:.3em">성명</span> &nbsp;<span class="v">{{ R.owner }}</span><span style="float:right;color:#444">(전화번호 : {{ Q.owner_phone or ' ' * 22 }})</span></td></tr>
+      <tr><td><span style="color:#444;letter-spacing:.3em">주소</span> &nbsp;{{ Q.owner_address or '' }}</td></tr>
+      <tr><th>감정평가서의<br>사용목적</th>
+        <td class="opts">{% for o in ['처분', '매수', '관리', '자산재평가', '임대차', '일반거래'] %}<span class="opt{{ ' on' if o == Q.purpose }}">{{ box(o == Q.purpose) }}{{ o }}</span>{% endfor %}<br>
+          <span class="opt{{ ' on' if Q.purpose == '법원제출용' }}">{{ box(Q.purpose == '법원제출용') }}법원제출용(시가참고, 소송자문, 현물출자)</span><br>
+          <span class="opt{{ ' on' if Q.purpose == '세무서제출용' }}">{{ box(Q.purpose == '세무서제출용') }}국세청 및 세무서제출용(상속세·증여세 등)</span>
+          <span class="opt{{ ' on' if Q.purpose == '투자자문' }}">{{ box(Q.purpose == '투자자문') }}투자자문</span><span class="opt{{ ' on' if Q.purpose == '컨설팅' }}">{{ box(Q.purpose == '컨설팅') }}컨설팅</span><br>
+          <span class="opt{{ ' on' if Q.purpose_other }}">{{ box(Q.purpose_other) }}기타({{ Q.purpose_other or ' ' * 30 }})</span></td></tr>
+      <tr><th>감정평가서 제출처</th><td class="v">{{ R.submit_to }}</td></tr>
+      <tr><th>감정평가 기준시점</th><td class="v">{{ Q.base_date_text or (R.base_date|long_date) }}</td></tr>
+      <tr><th>기타참고사항<br><span style="font-weight:400;font-size:8.5pt">(기준가치, 감정평가조건 등)</span></th><td>{{ Q.note or '' }}</td></tr>
+    </table>
+
+    <div class="agree">
+      <div class="lead">위와 같이 감정평가를 의뢰합니다.</div>
+      <div class="date">{{ Q.date|long_date_plain }}</div>
+      <div class="sign">
+        <span class="k">주소</span><span class="val">{{ Q.client_address or '' }}<span></span></span>
+        <span class="k">기관 또는 상호</span><span class="val"><span>{{ Q.client_org or '' }}</span></span>
+        <span class="k">성명</span><span class="val"><span class="v">{{ R.client }}</span><span class="in">(인)</span></span>
+        <span class="k">전화번호</span><span class="val">{{ Q.client_phone or '' }}<span></span></span>
+      </div>
+    </div>
+
+    <div class="owner">
+      <div class="t">소유자와 의뢰인이 다른 경우{% if R.owner == R.client %}<span class="na">— 해당 없음 (소유자와 의뢰인 동일)</span>{% endif %}</div>
+      <div class="line">본인 소유의 위 물건에 대하여 의뢰인 {{ ' ' * 12 }} 이(가) {{ O.name }}에 감정평가 의뢰함을 동의함.</div>
+      <div class="line" style="text-align:right;margin-top:1.5mm">년 &nbsp;&nbsp;&nbsp; 월 &nbsp;&nbsp;&nbsp; 일 &nbsp;&nbsp;&nbsp;&nbsp; 소유자(권리자) 성명 {{ ' ' * 14 }} (인)</div>
+    </div>
+
+    <div class="office">
+      <div class="n">{{ O.name }}</div>
+      <div class="s">{{ O.address }}<br>대표전화 : {{ O.tel }}{% if O.mobile %} &nbsp; H.P. : {{ O.mobile }}{% endif %}<br>{{ Q.bank or '' }}</div>
+    </div>
+    <table class="recv"><tr><th>접수번호</th><td>{{ R.number }}</td><th>착수금</th><td>{{ ('₩' ~ (Q.prepaid|won) ~ ' (금 ' ~ (Q.prepaid|korean) ~ '원)') if Q.prepaid else '-' }}</td></tr></table>
+  </div>
+</section>
+</body>
+</html>

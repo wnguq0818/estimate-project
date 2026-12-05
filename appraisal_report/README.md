@@ -35,3 +35,10 @@ python3 build.py data/sample_apartment.json    # 아파트(구분건물) 예시
 python3 build_invoice.py cases/<건>.json   # 데이터 파일과 같은 폴더에 <감정서번호>_청구서.pdf
 ```
 항목 설명은 `build_invoice.py` 맨 위 주석에 있습니다.
+
+## 의뢰서
+감정서 데이터 파일에 `"request"` 항목(의뢰물건 종류, 사용목적, 소유자·의뢰인 주소, 착수금 등)을 넣고 실행합니다.
+```bash
+python3 build_request.py cases/<건>.json   # <감정서번호>_의뢰서.pdf
+```
+항목 설명은 `build_request.py` 맨 위 주석에 있습니다.
