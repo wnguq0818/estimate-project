@@ -73,7 +73,7 @@ table { width: 100%; border-collapse: collapse; font-size: 10pt; }
       <tr><th colspan="2">기 납 부 착 수 금</th><td class="won"></td><td class="r">{{ c.inv.prepaid|won if c.inv.prepaid else '-' }}</td></tr>
       <tr class="total"><th colspan="2">정 산 청 구 액</th><td class="won">₩</td><td class="r">{{ c.inv.claim|won }}</td><td class="note" style="background:#fbf3dd !important">부가가치세 포함</td></tr>
     </table>
-    <div class="memo">※ 수수료 입금 시 입금자 명의를 의뢰인 명의({{ R.client }})로 하여 주시기 바랍니다.</div>
+    <div class="memo">※ 수수료 입금 시 입금자 명의를 의뢰인({{ R.client }})로 하여 주시기 바랍니다.</div>
 
     <div class="bank"><span class="k">입금계좌</span><span class="v">{{ I.bank }}</span>{% if I.holder %}<span style="color:#444">예금주 {{ I.holder }}</span>{% endif %}</div>
 
