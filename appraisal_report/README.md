@@ -42,3 +42,9 @@ python3 build_invoice.py cases/<건>.json   # 데이터 파일과 같은 폴더�
 python3 build_request.py cases/<건>.json   # <감정서번호>_의뢰서.pdf
 ```
 항목 설명은 `build_request.py` 맨 위 주석에 있습니다.
+
+## 한 번에 만들기 (감정서 + 청구서 + 의뢰서)
+```bash
+python3 build_all.py cases/<건>.json
+```
+의뢰서의 의뢰인 서명·날인란은 비워 둡니다(의뢰인 본인이 직접 서명).
