@@ -28,3 +28,10 @@ python3 build.py data/sample_apartment.json    # 아파트(구분건물) 예시
 3. `office`의 감정평가사 이름·전화·팩스·주소를 실제 값으로 바꾸고, 서명·인장 이미지가 있으면 `signature_image`, `seal_image`에 경로를 넣습니다 (없으면 날인란이 비어 있음).
 4. 위치도는 `maps.wide`, `maps.detail`, 사진은 `photos[].file`에 이미지 경로를 넣습니다 (`images/` 폴더 권장). `photos_per_page`는 2(세로 2장) 또는 4(2×2).
 5. 아파트 형식 전용 항목: `units[].dong`, `units[].shared_area`(주거공용면적), `complex.facilities`(설비표), `sales_comparison.region_factor`(지역요인), `sales_comparison.factor_items`(개별요인 비교항목표).
+
+## 청구서
+감정서 데이터 파일에 `"invoice"` 항목(평가수수료, 실비, 절사 단위, 기납부 착수금, 입금계좌, 직인 이미지)을 넣고 실행합니다.
+```bash
+python3 build_invoice.py cases/<건>.json   # 데이터 파일과 같은 폴더에 <감정서번호>_청구서.pdf
+```
+항목 설명은 `build_invoice.py` 맨 위 주석에 있습니다.

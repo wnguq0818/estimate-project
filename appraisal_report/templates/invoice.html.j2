@@ -1,0 +1,91 @@
+{% set R = d.report %}{% set O = d.office %}{% set I = d.invoice %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>청구서 {{ R.number }} — {{ O.name }}</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: 'NanumSquare', 'NanumBarunGothic', 'Noto Sans KR', 'WenQuanYi Zen Hei', sans-serif; color: #1b1b1b; font-size: 10.5pt; line-height: 1.6;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; }
+.frame { position: absolute; inset: 10mm; border: 1px solid #c9b07a; }
+.band { position: absolute; left: 10mm; right: 10mm; top: 10mm; height: 11mm; background: #16443a; border-bottom: 2.2mm solid #a8873a; }
+.inner { position: absolute; left: 22mm; right: 22mm; top: 25mm; bottom: 14mm; }
+.top { display: flex; justify-content: space-between; font-size: 8.5pt; color: #8a8a8a; }
+.top b { color: #16443a; font-weight: 700; }
+h1 { text-align: center; font-size: 24pt; font-weight: 800; letter-spacing: .6em; padding-left: .6em; margin: 3mm 0 0; }
+.en { text-align: center; font-size: 9pt; letter-spacing: .4em; color: #16443a; margin-top: 1mm; }
+.rule { height: 3px; display: flex; margin: 3mm 0 4mm; } .rule i:first-child { flex: 0 0 25%; background: #1b1b1b; } .rule i:last-child { flex: 1; background: #a8873a; opacity: .7; }
+.to { font-size: 13pt; font-weight: 800; margin-bottom: 2mm; } .to span { border-bottom: 1.5px solid #1b1b1b; padding-bottom: .5mm; }
+.amt { font-size: 14pt; font-weight: 800; margin: 2mm 0 3mm; }
+.amt em { font-style: normal; color: #16443a; }
+p.body { text-align: justify; margin: 0 0 4mm; line-height: 1.75; }
+.tag { display: inline-block; background: #16443a; color: #fff; font-weight: 700; padding: 1.2mm 5mm; border-bottom: 2px solid #a8873a; margin: 0 0 2mm; font-size: 10pt; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.fee { border-top: 2px solid #16443a; border-bottom: 2px solid #16443a; }
+.fee th, .fee td { border-bottom: 1px solid #c8d2ce; padding: 1.25mm 3mm; }
+.fee th { background: #e7eeeb; font-weight: 700; text-align: left; white-space: nowrap; }
+.fee th.grp { text-align: center; border-right: 1px solid #c8d2ce; width: 15mm; }
+.fee td.r { text-align: right; width: 42mm; font-variant-numeric: tabular-nums; }
+.fee td.won { width: 8mm; text-align: center; color: #555; padding: 1.7mm 0; }
+.fee td.note { background: #fff !important; border-left: 1px solid #c8d2ce; text-align: center; color: #444; font-size: 9pt; width: 52mm; }
+.fee tr.sub th, .fee tr.sub td { background: #f4f7f5; }
+.fee tr.total th, .fee tr.total td { background: #fbf3dd; font-weight: 800; font-size: 11pt; border-top: 1.5px solid #16443a; }
+.memo { font-size: 9pt; color: #444; margin: 2.5mm 0 0; }
+.bank { margin: 5mm 0 0; border: 1px solid #c9b07a; border-left: 2.5mm solid #16443a; background: #fbf3dd; padding: 3mm 6mm; display: flex; align-items: center; gap: 8mm; }
+.bank .k { font-weight: 700; color: #16443a; white-space: nowrap; }
+.bank .v { font-size: 13pt; font-weight: 800; letter-spacing: .03em; }
+.date { text-align: center; margin: 4mm 0 1.5mm; color: #444; }
+.sig { position: relative; text-align: center; }
+.sig .office { font-size: 20pt; font-weight: 800; letter-spacing: .12em; }
+.sig .ceo { font-size: 12pt; font-weight: 700; letter-spacing: .5em; margin-top: 1mm; }
+.sig img.jikin { position: absolute; width: 24mm; height: auto; left: 50%; margin-left: 42mm; top: -3mm; opacity: .95; }
+.contact { margin-top: 5mm; border-top: 1px solid #c9b07a; padding-top: 2mm; text-align: center; font-size: 8.5pt; color: #666; line-height: 1.6; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="frame"></div><div class="band"></div>
+  <div class="inner">
+    <div class="top"><span>{{ R.number }}</span><b>{{ O.name }}</b></div>
+    <h1>청구서</h1>
+    <div class="en">INVOICE</div>
+    <div class="rule"><i></i><i></i></div>
+
+    <div class="to"><span>{{ R.client }} 귀하</span></div>
+    <div class="amt">금 {{ c.inv.total_korean }}원정 <em>(₩{{ c.inv.claim|won }}.-)</em></div>
+    <p class="body">{{ I.request_date|dotted_short }}자 귀 제「감정평가의뢰서」로 의뢰하신 「{{ R.title }}」 건에 대한 감정평가가 완료되었으므로 상기 금액을 「감정평가법인등의 보수에 관한 기준」에 의거 청구하오니 정산하여 주시기 바랍니다.</p>
+
+    <div class="tag">청구 내역(원)</div>
+    <table class="fee">
+      <tr><th colspan="2">(가) 평가수수료</th><td class="won"></td><td class="r">{{ I.fee|won }}</td>
+        <td class="note" rowspan="{{ 2 + c.inv.expenses|length }}">국토교통부 훈령<br>「감정평가법인등의 보수에 관한<br>기준」을 준수하였음.</td></tr>
+      {% for k, v in c.inv.expenses %}
+      <tr>{% if loop.first %}<th class="grp" rowspan="{{ c.inv.expenses|length + 1 }}">(나)<br>실비</th>{% endif %}<th>{{ k }}</th><td class="won"></td><td class="r">{{ v|won if v else '-' }}</td></tr>
+      {% endfor %}
+      <tr class="sub"><th>소 계</th><td class="won"></td><td class="r">{{ c.inv.exp_sum|won }}</td></tr>
+      <tr class="sub"><th colspan="2">합 계 (가 + 나){% if c.inv.cut %} <span style="font-weight:400;font-size:8.5pt">※ {{ I.round_unit|won }}원 미만 절사</span>{% endif %}</th><td class="won">₩</td><td class="r">{{ c.inv.subtotal|won }}</td><td class="note" rowspan="4"></td></tr>
+      <tr><th colspan="2">부 가 가 치 세</th><td class="won"></td><td class="r">{{ c.inv.vat|won }}</td></tr>
+      <tr><th colspan="2">총 계</th><td class="won">₩</td><td class="r">{{ c.inv.gross|won }}</td></tr>
+      <tr><th colspan="2">기 납 부 착 수 금</th><td class="won"></td><td class="r">{{ c.inv.prepaid|won if c.inv.prepaid else '-' }}</td></tr>
+      <tr class="total"><th colspan="2">정 산 청 구 액</th><td class="won">₩</td><td class="r">{{ c.inv.claim|won }}</td><td class="note" style="background:#fbf3dd !important">부가가치세 포함</td></tr>
+    </table>
+    <div class="memo">※ 수수료 입금 시 입금자 명의를 감정서번호({{ R.number }})로 하여 주시기 바랍니다.</div>
+
+    <div class="bank"><span class="k">입금계좌</span><span class="v">{{ I.bank }}</span>{% if I.holder %}<span style="color:#444">예금주 {{ I.holder }}</span>{% endif %}</div>
+
+    <div class="date">{{ I.date|long_date_plain }}</div>
+    <div class="sig">
+      <div class="office">{{ O.name }}</div>
+      <div class="ceo">대표 감정평가사 {{ O.appraiser }}</div>
+      {% if I.jikin and img(I.jikin) %}<img class="jikin" src="{{ img(I.jikin) }}">{% endif %}
+    </div>
+
+    <div class="contact">TEL. {{ O.tel }}{% if O.mobile %} &nbsp;&nbsp; H.P. {{ O.mobile }}{% endif %}<br>{{ O.address }}</div>
+  </div>
+</section>
+</body>
+</html>
