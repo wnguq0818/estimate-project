@@ -197,7 +197,7 @@ table { border-collapse: collapse; width: 100%; }
     <tr><th colspan="2">감정평가액</th><td colspan="5" class="amount">{{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</td></tr>
     <tr><th colspan="2">의 뢰 인</th><td colspan="2">{{ R.client }}</td><th>감정평가 목적</th><td colspan="2">{{ R.purpose }}</td></tr>
     <tr><th colspan="2">제 출 처</th><td colspan="2">{{ R.submit_to }}</td><th>기 준 가 치</th><td colspan="2">{{ R.value_basis }}</td></tr>
-    <tr><th colspan="2">소 유 자<br><small>(대상업체명)</small></th><td colspan="2">{{ R.owner }}</td><th>감정평가조건</th><td colspan="2">{{ R.conditions }}</td></tr>
+    <tr><th colspan="2">소 유 자</th><td colspan="2">{{ R.owner }}</td><th>감정평가조건</th><td colspan="2">{{ R.conditions }}</td></tr>
     <tr><th colspan="2" rowspan="2">물건목록<br>표시근거</th><td colspan="2" rowspan="2" class="pre" style="white-space:pre-line;font-size:9pt">{{ R.basis_docs }}</td><th>기 준 시 점</th><th>조 사 기 간</th><th>작 성 일</th></tr>
     <tr style="white-space:nowrap"><td>{{ R.base_date|dotted }}</td><td>{{ R.survey_date|dotted }}</td><td>{{ R.written_date|dotted }}</td></tr>
     <tr><th colspan="2">기타 참고사항</th><td colspan="5" class="l" style="text-align:left">{{ R.other_notes or '' }}</td></tr>
