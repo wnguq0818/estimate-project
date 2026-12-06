@@ -421,7 +421,7 @@ table { border-collapse: collapse; width: 100%; }
   {% for r in c.sc_rows %}<tr><td>{{ r.unit.code }}</td><td>{% if r.unit.dong %}{{ r.unit.dong }}/<br>{% endif %}{{ r.unit.floor }}/<br>{{ r.unit.ho }}</td><td>{{ r.unit.area|area }}</td><td>{{ SC.selected }}</td><td>{{ r.case_unit|won }}</td><td>{{ (SC.situation_factor)|fmt('%.3f') }}</td><td>{{ (c.time_factor)|fmt('%.5f') }}</td>{% if RF %}<td>{{ (SC.region_factor)|fmt('%.3f') }}</td>{% endif %}<td>{{ (c.value_factor)|fmt('%.3f') }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.computed|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">합계</td><td>{{ c.sc_total_area|area }}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>{% if RF %}<td>-</td>{% endif %}<td>-</td><td>-</td><td>{{ c.sc_total|won }}</td></tr>
 </table>
-<p class="note">※ 결정단가는 산정단가({% for r in c.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %})를 {{ SC.unit_round|won }}원 단위로 반올림, 시산가액은 {% if SC.value_sig_digits %}유효숫자 {{ SC.value_sig_digits }}자리로 반올림함.{% else %}{{ SC.value_round|won }}원 미만 절사함.{% endif %}</p>
+<p class="note">※ 결정단가는 산정단가({% for r in c.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %})를 {% if SC.unit_sig_digits %}유효숫자 {{ SC.unit_sig_digits }}자리로{% else %}{{ SC.unit_round|won }}원 단위로{% endif %} 반올림, 시산가액은 {% if SC.value_sig_digits %}유효숫자 {{ SC.value_sig_digits }}자리로 반올림함.{% else %}{{ SC.value_round|won }}원 미만 절사함.{% endif %}</p>
 {% if INC %}
 <h3 class="sec" style="margin-top:9mm">2. 수익환원법에 의한 시산가액 산출</h3>
 <h4 class="sub">가. 개요</h4>

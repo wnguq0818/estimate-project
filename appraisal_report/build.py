@@ -234,7 +234,13 @@ def compute(d):
     for u in d["units"]:
         raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
                        sc.get("region_factor", 1.0), value_factor)
-        unit_price = None if raw_unit is None else round_to(raw_unit, sc.get("unit_round", 10000))
+        if raw_unit is None:
+            unit_price = None
+        elif sc.get("unit_sig_digits"):
+            # 결정단가를 유효숫자 n자리로 반올림 (예: 15,491,965 → 15,500,000)
+            unit_price = round_to(raw_unit, 10 ** (len(str(int(raw_unit))) - sc["unit_sig_digits"]))
+        else:
+            unit_price = round_to(raw_unit, sc.get("unit_round", 10000))
         computed = mul(unit_price, u["area"])
         if computed is None:
             value = None
