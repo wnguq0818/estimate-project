@@ -2,3 +2,12 @@ __pycache__/
 digest.md
 notes.md
 history.json
+
+# 감정서 실제 건(개인정보 포함) — 저장소에 올리지 않음
+appraisal_report/cases/
+appraisal_report/output/*
+!appraisal_report/output/GY2025-0918-001.pdf
+!appraisal_report/output/GY2026-0928-001.pdf
+
+# 도장·서명 등 비공개 자료 — 저장소에 올리지 않음
+appraisal_report/private/

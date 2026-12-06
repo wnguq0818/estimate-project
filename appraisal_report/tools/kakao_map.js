@@ -1,0 +1,57 @@
+// 카카오 지도로 광역·상세 위치도 PNG를 만든다.
+//   KAKAO_JS_KEY=... node tools/kakao_map.js "<주소>" <출력폴더> [상세레벨=3] [광역레벨=7]
+// - Kakao Developers 앱의 JavaScript SDK 도메인에 http://localhost 가 등록돼 있어야 한다.
+// - 결과: <출력폴더>/상세위치도.png, 광역위치도.png (1000x1080, 감정서 위치도 칸 비율)
+//   본건(주소 좌표)은 항상 이미지 정중앙(500, 540)에 온다.
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const [addr, outDir, detailLv = '3', wideLv = '7'] = process.argv.slice(2);
+const KEY = process.env.KAKAO_JS_KEY;
+if (!addr || !outDir || !KEY) { console.error('사용법: KAKAO_JS_KEY=... node kakao_map.js "<주소>" <출력폴더> [상세] [광역]'); process.exit(1); }
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}#m{width:1000px;height:1080px}</style></head>
+<body><div id="m"></div><script>
+const q=new URLSearchParams(location.search);const s=document.createElement('script');
+s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+q.get('key');
+s.onerror=()=>{window.__err='SDK 로드 실패'};
+s.onload=()=>kakao.maps.load(()=>{new kakao.maps.services.Geocoder().addressSearch(q.get('addr'),(r,st)=>{
+ if(st!==kakao.maps.services.Status.OK){window.__err='주소 검색 실패: '+st;return;}
+ const p=new kakao.maps.LatLng(r[0].y,r[0].x);
+ const map=new kakao.maps.Map(document.getElementById('m'),{center:p,level:+q.get('level')});
+ window.__coord=[+r[0].y,+r[0].x,r[0].address_name];
+ kakao.maps.event.addListener(map,'tilesloaded',()=>{window.__ready=true});});});
+document.head.appendChild(s);</script></body></html>`;
+
+const server = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE); });
+
+(async () => {
+  await new Promise(r => server.listen(80, '127.0.0.1', r));   // 등록 도메인 http://localhost (포트 80)
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {});
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 1080 } });
+  // SDK가 http:// 로 요청하는 카카오 리소스를 https로 받아 넘긴다(프록시가 평문 http를 막음).
+  await ctx.route(/^http:\/\/(?!localhost|127\.0\.0\.1)/, async route => {
+    const rq = route.request(); const h = rq.headers(); h.origin = h.origin || 'http://localhost';
+    try {
+      const r = await ctx.request.fetch(rq.url().replace(/^http:/, 'https:'), { method: rq.method(), headers: h, data: rq.postDataBuffer() || undefined });
+      await route.fulfill({ status: r.status(), headers: r.headers(), body: await r.body() });
+    } catch (e) { await route.abort(); }
+  });
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const [name, lv] of [['상세위치도', detailLv], ['광역위치도', wideLv]]) {
+    const p = await ctx.newPage();
+    await p.goto(`http://localhost/?key=${KEY}&level=${lv}&addr=${encodeURIComponent(addr)}`);
+    await p.waitForFunction(() => window.__ready || window.__err, null, { timeout: 30000 });
+    const st = await p.evaluate(() => ({ err: window.__err, coord: window.__coord }));
+    if (st.err) { console.error(st.err); process.exitCode = 1; break; }
+    await p.waitForTimeout(1200);
+    const file = path.join(outDir, name + '.png');
+    await p.screenshot({ path: file });
+    console.log(`${name}: ${file}  (레벨 ${lv}, 좌표 ${st.coord[0]}, ${st.coord[1]}, ${st.coord[2]})`);
+    await p.close();
+  }
+  await browser.close(); server.close();
+})().catch(e => { console.error(e.message); server.close(); process.exit(1); });
