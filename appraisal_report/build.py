@@ -205,8 +205,8 @@ def compute(d):
              if tm.get("base_index") is not None and tm.get("trade_index") else None)
     else:
         # 시점수정치: Π(1 + 분기수익률 × 경과일수/분기일수)
-        t = 1.0
-        for q in tm["quarters"]:
+        t = 1.0 if tm.get("quarters") else None   # 분기 자료가 없으면 미산정(★)
+        for q in tm.get("quarters") or []:
             r = q["rate"] / 100
             if q["days"] == q["total"]:
                 terms.append(f"(1+{r:.4f})".replace("+0.0000", "+0"))
