@@ -48,3 +48,11 @@ python3 build_request.py cases/<건>.json   # <감정서번호>_의뢰서.pdf
 python3 build_all.py cases/<건>.json
 ```
 의뢰서의 의뢰인 서명·날인란은 비워 둡니다(의뢰인 본인이 직접 서명).
+
+## 카카오 지도로 위치도 만들기
+```bash
+KAKAO_JS_KEY=... node tools/kakao_map.js "서울 구로구 신도림동 643" cases/images/<건> [상세레벨=3] [광역레벨=7]
+```
+- Kakao Developers 앱의 JavaScript 키 도메인에 `http://localhost`를 등록하고 카카오맵 사용을 켜야 합니다.
+- 결과 `상세위치도.png`, `광역위치도.png`는 1000×1080(위치도 칸 비율)이고, 주소 좌표가 정중앙(500, 540)에 옵니다.
+- 데이터 파일 `maps.markers`에 원 위치·반지름을 적으면 본건 원과 "본건" 표시가 들어갑니다. 아파트는 레벨 2(상세)·5(광역)가 적당합니다.
