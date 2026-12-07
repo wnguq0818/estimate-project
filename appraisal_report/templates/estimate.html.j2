@@ -1,0 +1,114 @@
+{% set O = d.office %}{% set E = d.estimate %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>견적서 {{ E.number }} — {{ O.name }}</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: 'NanumSquare', 'NanumBarunGothic', 'Noto Sans KR', 'WenQuanYi Zen Hei', sans-serif; color: #1b1b1b; font-size: 10.5pt; line-height: 1.6;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; }
+.frame { position: absolute; inset: 10mm; border: 1px solid #c9b07a; }
+.band { position: absolute; left: 10mm; right: 10mm; top: 10mm; height: 11mm; background: #16443a; border-bottom: 2.2mm solid #a8873a; }
+.inner { position: absolute; left: 22mm; right: 22mm; top: 25mm; bottom: 14mm; }
+.top { display: flex; justify-content: space-between; font-size: 8.5pt; color: #8a8a8a; }
+.top b { color: #16443a; font-weight: 700; }
+h1 { text-align: center; font-size: 24pt; font-weight: 800; letter-spacing: .6em; padding-left: .6em; margin: 3mm 0 0; }
+.en { text-align: center; font-size: 9pt; letter-spacing: .4em; color: #16443a; margin-top: 1mm; }
+.rule { height: 3px; display: flex; margin: 3mm 0 4mm; } .rule i:first-child { flex: 0 0 25%; background: #1b1b1b; } .rule i:last-child { flex: 1; background: #a8873a; opacity: .7; }
+.to { font-size: 13pt; font-weight: 800; margin-bottom: 2mm; } .to span { border-bottom: 1.5px solid #1b1b1b; padding-bottom: .5mm; }
+.amt { font-size: 14pt; font-weight: 800; margin: 2mm 0 3mm; }
+.amt em { font-style: normal; color: #16443a; }
+p.body { text-align: justify; margin: 0 0 4mm; line-height: 1.75; }
+.tag { display: inline-block; background: #16443a; color: #fff; font-weight: 700; padding: 1.2mm 5mm; border-bottom: 2px solid #a8873a; margin: 0 0 2mm; font-size: 10pt; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.fee { border-top: 2px solid #16443a; border-bottom: 2px solid #16443a; }
+.fee th, .fee td { border-bottom: 1px solid #c8d2ce; padding: 1.25mm 3mm; }
+.fee th { background: #e7eeeb; font-weight: 700; text-align: left; white-space: nowrap; }
+.fee th.grp { text-align: center; border-right: 1px solid #c8d2ce; width: 15mm; }
+.fee td.r { text-align: right; width: 42mm; font-variant-numeric: tabular-nums; }
+.fee td.won { width: 8mm; text-align: center; color: #555; padding: 1.7mm 0; }
+.fee td.note { background: #fff !important; border-left: 1px solid #c8d2ce; text-align: center; color: #444; font-size: 9pt; width: 52mm; }
+.fee tr.sub th, .fee tr.sub td { background: #f4f7f5; }
+.fee tr.total th, .fee tr.total td { background: #fbf3dd; font-weight: 800; font-size: 11pt; border-top: 1.5px solid #16443a; }
+.memo { font-size: 9pt; color: #444; margin: 2.5mm 0 0; }
+.bank { margin: 5mm 0 0; border: 1px solid #c9b07a; border-left: 2.5mm solid #16443a; background: #fbf3dd; padding: 3mm 6mm; display: flex; align-items: center; gap: 8mm; }
+.bank .k { font-weight: 700; color: #16443a; white-space: nowrap; }
+.bank .v { font-size: 13pt; font-weight: 800; letter-spacing: .03em; }
+.date { text-align: center; margin: 4mm 0 1.5mm; color: #444; }
+.sig { position: relative; text-align: center; }
+.sig .office { font-size: 20pt; font-weight: 800; letter-spacing: .12em; }
+.sig .ceo { font-size: 12pt; font-weight: 700; letter-spacing: .5em; margin-top: 1mm; }
+.sig img.jikin { position: absolute; width: 24mm; height: auto; left: 50%; margin-left: 42mm; top: -3mm; opacity: .95; }
+.contact { margin-top: 5mm; border-top: 1px solid #c9b07a; padding-top: 2mm; text-align: center; font-size: 8.5pt; color: #666; line-height: 1.6; }
+.box { border-top: 2px solid #16443a; border-bottom: 2px solid #16443a; margin-bottom: 4mm; }
+.box th, .box td { border-bottom: 1px solid #c8d2ce; padding: 1.4mm 3mm; }
+.box th { background: #e7eeeb; text-align: left; width: 32mm; font-weight: 700; }
+.box td.c { text-align: center; } .box tr.total th, .box tr.total td { background: #fbf3dd; font-weight: 800; font-size: 11.5pt; border-top: 1.5px solid #16443a; }
+.notes { margin: 0 0 4mm; padding: 2mm 3mm; border: 1px solid #c8d2ce; font-size: 9pt; color: #333; line-height: 1.6; }
+.notes div { padding-left: 4mm; text-indent: -4mm; }
+.fee td.ex { color: #666; font-size: 8.5pt; }
+.closing { text-align: center; margin: 3mm 0 0; }
+body { font-size: 10pt; line-height: 1.5; }
+.tag { padding: .8mm 4mm; margin-bottom: 1.5mm; font-size: 9.5pt; }
+.rule { margin: 2mm 0 3mm; }
+.box { margin-bottom: 3mm; } .box th, .box td { padding: 1mm 3mm; }
+.fee th, .fee td { padding: 1mm 3mm; }
+.notes { margin-bottom: 0; padding: 1.5mm 3mm; }
+.sig .office { font-size: 18pt; }
+.bank { margin-top: 3mm; padding: 2mm 6mm; }
+.contact { margin-top: 3mm; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="frame"></div><div class="band"></div>
+  <div class="inner">
+    <div class="top"><span>{{ E.number }}</span><b>{{ O.name }}</b></div>
+    <h1>용역 견적서</h1>
+    <div class="en">APPRAISAL ESTIMATE</div>
+    <div class="rule"><i></i><i></i></div>
+
+    <div class="tag">용역내용</div>
+    <table class="box">
+      <tr><th>의뢰처</th><td>{{ E.client or '-' }}</td></tr>
+      <tr><th>평가대상</th><td>{{ E.target }}{% if E.use %} <span style="color:#666">({{ E.use }})</span>{% endif %}</td></tr>
+      <tr><th>평가목적</th><td>{{ E.purpose or '-' }}</td></tr>
+      <tr><th>기준시점</th><td>{{ E.base_date or '-' }}</td></tr>
+    </table>
+
+    <div class="tag">예상 감정평가액(원)</div>
+    <table class="box">
+      {% for k, v in E.sites %}<tr><th>{{ k }}</th><td class="c">약 {{ v|won }}</td></tr>{% endfor %}
+      <tr class="total"><th>합계</th><td class="c">약 {{ c.site_sum|won }}</td></tr>
+    </table>
+
+    <div class="tag">예상 수수료(원)</div>
+    <table class="fee">
+      <tr><th>순 수수료(a)</th><td class="r">{{ E.fee|won }}</td><td class="note" rowspan="{{ 3 + c.expenses|length }}">국토교통부 훈령「감정평가법인등의<br>보수에 관한 기준」을 준수하였음.</td></tr>
+      {% for k, v, n in c.expenses %}<tr><th>{{ k }}({{ 'bcdefg'[loop.index0] }}){% if n %} <span class="ex" style="font-weight:400;font-size:8pt;color:#666">{{ n }}</span>{% endif %}</th><td class="r">{{ v|won if v else '-' }}</td></tr>{% endfor %}
+      {% set L = 'bcdefg'[c.expenses|length] %}
+      <tr class="sub"><th>소계({{ L }}=a{% for x in c.expenses %}+{{ 'bcdefg'[loop.index0] }}{% endfor %}){% if c.cut %} <span style="font-weight:400;font-size:8pt">※ {{ E.round_unit|won }}원 미만 절사</span>{% endif %}</th><td class="r">{{ c.sub|won }}</td></tr>
+      {% set V = 'bcdefgh'[c.expenses|length + 1] %}
+      <tr><th>부가가치세({{ V }})</th><td class="r">{{ c.vat|won }}</td></tr>
+      <tr class="total"><th>총 수수료({{ L }}+{{ V }})</th><td class="r">{{ c.total|won }}</td><td class="note" style="background:#fbf3dd !important">부가가치세 포함</td></tr>
+    </table>
+
+    {% if E.notes %}<div class="tag" style="margin-top:4mm">견적 의견</div>
+    <div class="notes">{% for n in E.notes %}<div>{{ loop.index }}. {{ n }}</div>{% endfor %}</div>{% endif %}
+
+    <div class="closing">상기와 같이 견적서를 제출합니다</div>
+    <div class="date" style="margin-top:0">{{ E.date|long_date_plain }}</div>
+    <div class="sig">
+      <div class="office">{{ O.name }}</div>
+      <div class="ceo">대표 감정평가사 {{ O.appraiser }}</div>
+    </div>
+    <div class="bank"><span class="k">입금계좌</span><span class="v">{{ E.bank }}</span></div>
+    <div class="contact">TEL. {{ O.tel }}{% if O.mobile %} &nbsp;&nbsp; H.P. {{ O.mobile }}{% endif %}<br>{{ O.address }}</div>
+  </div>
+</section>
+</body>
+</html>
