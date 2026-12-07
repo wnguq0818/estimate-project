@@ -367,7 +367,7 @@ table { border-collapse: collapse; width: 100%; }
 <p class="ind" style="margin-top:0">본건은 {{ SC.time.reason_subject or '주거용부동산' }}으로서 인근지역 내 가격변동추이를 적절히 반영하는 것으로 판단되는 한국부동산원 “{{ SC.time.index_name }}”를 기준으로 비교 거래사례의 거래시점으로부터 기준시점까지의 시점수정치를 산정하였음.</p>
 <div class="src">[출처 : {{ SC.time.source }}]</div>
 {% set TI = SC.time.trade_index if SC.time.trade_index is not none else '★' %}{% set BI = SC.time.base_index if SC.time.base_index is not none else '★' %}
-{% if SC.time.title_region %}<div style="text-align:center;font-weight:700;margin:2mm 0 1mm">[{{ SC.time.title_region }} 아파트] 매매가격지수{% if SC.time.index_base %} ({{ SC.time.index_base }} 기준){% endif %}</div>{% endif %}
+{% if SC.time.title_region %}<div style="text-align:center;font-weight:700;margin:2mm 0 1mm">[{{ SC.time.title_region }} {{ SC.time.title_kind or '아파트' }}] 매매가격지수{% if SC.time.index_base %} ({{ SC.time.index_base }} 기준){% endif %}</div>{% endif %}
 <table class="tbl">
   <colgroup><col style="width:26%"><col style="width:22%"><col></colgroup>
   <tr><th>구분</th><th>매매가격지수</th><th>비고</th></tr>
