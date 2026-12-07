@@ -555,14 +555,14 @@ table { border-collapse: collapse; width: 100%; }
   <div class="form-title">({{ R.property_kind }}) 감정평가명세표</div>
   <div class="rule"><i></i><i></i></div>
   <div style="text-align:right;font-size:8.5pt">페이지: 1</div>
-  <table class="tbl" style="margin:0 0 1mm;border-top:1.5px solid var(--line)"><tr><th style="width:22mm">건 물 명</th><td class="l">{{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
+  <table class="tbl" style="margin:0 0 1mm;border-top:1.5px solid var(--line)"><tr><th style="width:22mm">건 물 명</th><td class="l">{% if CX.building_name and CX.building_name != '-' %}{{ CX.building_name }} {% endif %}{% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
   <table class="spec" style="height:205mm">
     <colgroup><col style="width:8mm"><col style="width:19mm"><col style="width:15mm"><col style="width:20mm"><col style="width:31mm"><col style="width:18mm"><col style="width:16mm"><col style="width:23mm"><col></colgroup>
     <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">소재지</th><th rowspan="2">지 번</th><th rowspan="2">지 목<br>용 도</th><th rowspan="2">구 조<br>및<br>용도지역</th><th colspan="2">면 적 (㎡)</th><th rowspan="2">감정평가액</th><th rowspan="2">비 고</th></tr>
     <tr><th>공 부</th><th>사 정</th></tr>
     {% set nf = CX.floor_areas|length + 1 %}
     <tr><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.si_do }}<br>{{ CX.si_gun_gu }}<br>{{ CX.dong }}<br><br>[도로명주소]<br>{{ CX.road_short|join('<br>')|safe }}</td>
-      <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.jibun }}<br>{{ (CX.registry_name or CX.building_name)|nl2br }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.registry_use or CX.main_use }}</td>
+      <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.jibun }}{% set _bn = CX.registry_name or CX.building_name %}{% if _bn and _bn != '-' %}<br>{{ _bn|nl2br }}{% endif %}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.registry_use or CX.main_use }}</td>
       <td style="padding-top:3mm;padding-bottom:2mm">{{ CX.structure }}<br>{{ CX.roof }}<br>{{ CX.floors_text }}</td><td></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" class="pre">{{ CX.spec_note or '' }}</td></tr>
     {% for f in CX.floor_areas %}<tr><td>{{ f[0] }}</td><td class="r">{{ f[1]|area }}</td></tr>{% endfor %}
     <tr><td style="padding-top:5mm">1</td><td style="padding-top:5mm">{{ CX.dong }}</td><td style="padding-top:5mm">{{ CX.jibun }}</td><td style="padding-top:5mm">{{ CX.land_category }}</td><td style="padding-top:5mm">{{ CX.zoning }}</td><td class="r" style="padding-top:5mm">{{ CX.land_area|area }}</td><td></td><td></td><td></td></tr>
@@ -587,7 +587,7 @@ table { border-collapse: collapse; width: 100%; }
   <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
   <div class="form-title">{{ title }}</div>
   <div class="rule"><i></i><i></i></div>
-  <table class="tbl" style="margin:4mm 0 3mm"><tr><th style="width:22%">소 재 지</th><td>{{ CX.jibun_address }} {{ CX.building_name }} {% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
+  <table class="tbl" style="margin:4mm 0 3mm"><tr><th style="width:22%">소 재 지</th><td>{{ CX.jibun_address }} {% if CX.building_name and CX.building_name != '-' %}{{ CX.building_name }} {% endif %}{% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
   {% set M = c.maps[key] %}
   <div class="mapbox">{% if M %}<img src="{{ M.src }}">
     <svg class="compass" viewBox="0 0 60 66" aria-hidden="true"><text x="30" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="#222">N</text>
