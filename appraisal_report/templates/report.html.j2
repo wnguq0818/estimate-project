@@ -345,12 +345,16 @@ table { border-collapse: collapse; width: 100%; }
   <tr><th style="width:24%">구 분</th><th>가격수준</th><th style="width:28%">비 고</th></tr>
   {% for p in SC.price_levels %}<tr><td>{{ p.label }}</td><td>{{ p.range }}</td><td class="pre">{{ p.note }}</td></tr>{% endfor %}
 </table>
-{% if SC.auctions %}<h5 class="ssub">2) 본 건물 내 경매 낙찰사례</h5>
+{% if SC.auctions %}<h5 class="ssub">2) {{ SC.auctions_title or '본 건물 내 경매 낙찰사례' }}</h5>
 <div class="src">[자료출처 : {{ SC.auctions_source }}]</div>
-<table class="tbl">
+{% if SC.auctions[0].appraised is defined %}<table class="tbl" style="font-size:8pt">
+  <colgroup><col style="width:5%"><col style="width:11%"><col style="width:14%"><col style="width:9%"><col style="width:8%"><col style="width:6%"><col style="width:14%"><col style="width:14%"><col style="width:11%"><col style="width:8%"></colgroup>
+  <tr><th>번호</th><th>사건번호</th><th>소재지<br>(건물명)</th><th>층/호</th><th>용도</th><th>전유<br>면적(㎡)</th><th>감정가(원)<br>(원/전유㎡)</th><th>최저매각가 /<br>매각가(원)<br>(원/전유㎡)</th><th>매각기일<br>(진행상태)</th><th>감정가<br>대비</th></tr>
+  {% for t in SC.auctions %}<tr><td>{{ t.no }}</td><td class="pre">{{ t.case }}</td><td class="pre">{{ t.addr }}</td><td class="pre">{{ t.dong_ho }}</td><td class="pre">{{ t.use }}</td><td>{{ t.area|area }}</td><td>{{ t.appraised|won }}<br>(@{{ t.appraised_unit|won }})</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td class="pre">{{ t.date }}<br>({{ t.status }})</td><td class="pre">{{ t.ratio }}</td></tr>{% endfor %}
+</table>{% else %}<table class="tbl">
   <tr><th>일련<br>번호</th><th>소재지</th><th>동/<br>층/호</th><th>용도</th><th>전유<br>면적(㎡)</th><th>낙찰가액(원)<br>(원/전유㎡)</th><th>매각기일<br>(사용승인)</th><th>비고</th></tr>
   {% for t in SC.auctions %}<tr><td>{{ t.no }}</td><td class="pre">{{ t.addr }}</td><td class="pre">{{ t.dong_ho }}</td><td class="pre">{{ t.use }}</td><td>{{ t.area|area }}</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td>{{ t.date }}<br>({{ t.approval }})</td><td>{{ t.note }}</td></tr>{% endfor %}
-</table>{% endif %}
+</table>{% endif %}{% if SC.auctions_note %}<p class="ind">{{ SC.auctions_note }}</p>{% endif %}{% endif %}
 <h4 class="sub">라. 사정보정</h4>
 <p class="ind">{{ SC.situation_text }} ({{ (SC.situation_factor)|fmt('%.2f') }})</p>
 {{ op_close(pg.n) }}
