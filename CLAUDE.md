@@ -11,7 +11,7 @@
 ## 만들기
 - 감정서+청구서+의뢰서: `python3 build_all.py cases/<건>.json` (감정서는 `output/`, 나머지는 데이터 파일 폴더)
 - 위치도: `node tools/kakao_map.js "<지번주소>" cases/images/<건> 2 5` (상세 레벨 2, 광역 레벨 5) → json `maps.markers`에 원 위치
-- 시점수정 지수: R-ONE `SttsApiTblData.do`, 표 `A_2024_00045` "(월) 매매가격지수_아파트"(기준 2026.06=100, 시군구 포함)
+- 시점수정 지수: R-ONE `SttsApiTblData.do`, 표 `A_2024_00045` "(월) 매매가격지수_아파트"(기준 2026.06=100, 시군구 포함). 거래시점·기준시점 지수는 소수 첫째 자리까지 반올림해 적용(build.py가 자동 처리, `time.index_decimals`)
 - 값이 비면 ★ 표시 초안이 나온다. 감정평가액은 추정해서 채우지 않는다.
 
 ## Drive 저장 규칙

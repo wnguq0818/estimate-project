@@ -200,7 +200,11 @@ def compute(d):
     tm = sc["time"]
     terms = []
     if tm.get("method") == "index":
-        # 시점수정치: 기준시점 지수 / 거래시점 지수
+        # 시점수정치: 기준시점 지수 / 거래시점 지수 (지수는 소수 첫째 자리까지, index_decimals로 변경 가능)
+        nd = tm.get("index_decimals", 1)
+        for k in ("base_index", "trade_index"):
+            if tm.get(k) is not None and nd is not None:
+                tm[k] = round(tm[k], nd)
         t = (tm["base_index"] / tm["trade_index"]
              if tm.get("base_index") is not None and tm.get("trade_index") else None)
     else:
