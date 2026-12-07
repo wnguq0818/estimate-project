@@ -48,19 +48,8 @@ table { width: 100%; border-collapse: collapse; font-size: 10pt; }
 .box th, .box td { border-bottom: 1px solid #c8d2ce; padding: 1.4mm 3mm; }
 .box th { background: #e7eeeb; text-align: left; width: 32mm; font-weight: 700; }
 .box td.c { text-align: center; } .box tr.total th, .box tr.total td { background: #fbf3dd; font-weight: 800; font-size: 11.5pt; border-top: 1.5px solid #16443a; }
-.notes { margin: 0 0 4mm; padding: 2mm 3mm; border: 1px solid #c8d2ce; font-size: 9pt; color: #333; line-height: 1.6; }
-.notes div { padding-left: 4mm; text-indent: -4mm; }
-.fee td.ex { color: #666; font-size: 8.5pt; }
 .closing { text-align: center; margin: 3mm 0 0; }
-body { font-size: 10pt; line-height: 1.5; }
-.tag { padding: .8mm 4mm; margin-bottom: 1.5mm; font-size: 9.5pt; }
-.rule { margin: 2mm 0 3mm; }
-.box { margin-bottom: 3mm; } .box th, .box td { padding: 1mm 3mm; }
-.fee th, .fee td { padding: 1mm 3mm; }
-.notes { margin-bottom: 0; padding: 1.5mm 3mm; }
-.sig .office { font-size: 18pt; }
-.bank { margin-top: 3mm; padding: 2mm 6mm; }
-.contact { margin-top: 3mm; }
+
 </style>
 </head>
 <body>
@@ -75,7 +64,7 @@ body { font-size: 10pt; line-height: 1.5; }
     <div class="tag">용역내용</div>
     <table class="box">
       <tr><th>의뢰처</th><td>{{ E.client or '-' }}</td></tr>
-      <tr><th>평가대상</th><td>{{ E.target }}{% if E.use %} <span style="color:#666">({{ E.use }})</span>{% endif %}</td></tr>
+      <tr><th>평가대상</th><td>{{ E.target }}</td></tr>
       <tr><th>평가목적</th><td>{{ E.purpose or '-' }}</td></tr>
       <tr><th>기준시점</th><td>{{ E.base_date or '-' }}</td></tr>
     </table>
@@ -89,16 +78,14 @@ body { font-size: 10pt; line-height: 1.5; }
     <div class="tag">예상 수수료(원)</div>
     <table class="fee">
       <tr><th>순 수수료(a)</th><td class="r">{{ E.fee|won }}</td><td class="note" rowspan="{{ 3 + c.expenses|length }}">국토교통부 훈령「감정평가법인등의<br>보수에 관한 기준」을 준수하였음.</td></tr>
-      {% for k, v, n in c.expenses %}<tr><th>{{ k }}({{ 'bcdefg'[loop.index0] }}){% if n %} <span class="ex" style="font-weight:400;font-size:8pt;color:#666">{{ n }}</span>{% endif %}</th><td class="r">{{ v|won if v else '-' }}</td></tr>{% endfor %}
+      {% for k, v, n in c.expenses %}<tr><th>{{ k }}({{ 'bcdefg'[loop.index0] }})</th><td class="r">{{ v|won if v else '-' }}</td></tr>{% endfor %}
       {% set L = 'bcdefg'[c.expenses|length] %}
-      <tr class="sub"><th>소계({{ L }}=a{% for x in c.expenses %}+{{ 'bcdefg'[loop.index0] }}{% endfor %}){% if c.cut %} <span style="font-weight:400;font-size:8pt">※ {{ E.round_unit|won }}원 미만 절사</span>{% endif %}</th><td class="r">{{ c.sub|won }}</td></tr>
+      <tr class="sub"><th>소계({{ L }}=a{% for x in c.expenses %}+{{ 'bcdefg'[loop.index0] }}{% endfor %})</th><td class="r">{{ c.sub|won }}</td></tr>
       {% set V = 'bcdefgh'[c.expenses|length + 1] %}
       <tr><th>부가가치세({{ V }})</th><td class="r">{{ c.vat|won }}</td></tr>
       <tr class="total"><th>총 수수료({{ L }}+{{ V }})</th><td class="r">{{ c.total|won }}</td><td class="note" style="background:#fbf3dd !important">부가가치세 포함</td></tr>
     </table>
 
-    {% if E.notes %}<div class="tag" style="margin-top:4mm">견적 의견</div>
-    <div class="notes">{% for n in E.notes %}<div>{{ loop.index }}. {{ n }}</div>{% endfor %}</div>{% endif %}
 
     <div class="closing">상기와 같이 견적서를 제출합니다</div>
     <div class="date" style="margin-top:0">{{ E.date|long_date_plain }}</div>
