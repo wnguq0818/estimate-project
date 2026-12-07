@@ -56,3 +56,16 @@ KAKAO_JS_KEY=... node tools/kakao_map.js "서울 구로구 신도림동 643" cas
 - Kakao Developers 앱의 JavaScript 키 도메인에 `http://localhost`를 등록하고 카카오맵 사용을 켜야 합니다.
 - 결과 `상세위치도.png`, `광역위치도.png`는 1000×1080(위치도 칸 비율)이고, 주소 좌표가 정중앙(500, 540)에 옵니다.
 - 데이터 파일 `maps.markers`에 원 위치·반지름을 적으면 본건 원과 "본건" 표시가 들어갑니다. 아파트는 레벨 2(상세)·5(광역)가 적당합니다.
+
+## 견적서
+```bash
+python3 build_estimate.py cases/estimates/<견적>.json   # <견적번호>_견적서.pdf
+```
+항목 설명은 `build_estimate.py` 맨 위 주석에 있습니다.
+
+## 여비 (경기남부지회 기준)
+견적서·청구서 데이터의 `expenses`에 `["여비", "auto"]`로 적으면 소재지(견적서는 `target`, 청구서는 `report.title`, 따로 쓰려면 `travel_address`)로 `data/travel_gyeonggi_south.json` 표를 찾아 금액을 넣습니다.
+```bash
+python3 travel.py "경기도 평택시 진위면 갈곶리 239-27"   # → 100,200원
+```
+제주·도서지역처럼 표에 금액이 없는 곳은 멈추고 사유를 알려 주므로 금액을 직접 넣습니다.

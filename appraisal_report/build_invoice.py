@@ -28,6 +28,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 import build as B
+import travel
 
 HERE = Path(__file__).resolve().parent
 
@@ -64,7 +65,10 @@ def main(data_path: Path):
     y, m, dd = rpt["received_date"].split("-")
     rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
     base = HERE
-    c = {"inv": compute_invoice(d["invoice"])}
+    inv = d["invoice"]
+    for m in travel.resolve_expenses(inv.get("expenses", []), inv.get("travel_address") or rpt.get("title", "")):
+        print("여비:", m)
+    c = {"inv": compute_invoice(inv)}
 
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True,
                       trim_blocks=True, lstrip_blocks=True)

@@ -15,7 +15,7 @@
         "purpose": "-", "base_date": "-",
         "sites": [["SITE 1", 300000000]],       # 예상 감정평가액, 앞에 '약' 표시
         "fee": 525000,                          # 순 수수료(a)
-        "expenses": [["여비", 99600, "(경기 고양시 덕양구 기준) 출장여비"], ["물건조사비 등", 30000, "공부발급비, 사진촬영비"]],
+        "expenses": [["여비", "auto"]  # auto = 경기남부지회 여비표에서 소재지로 찾음 (travel.py), ["물건조사비 등", 30000, "공부발급비, 사진촬영비"]],
         "round_unit": 1000,                     # 소계 절사 단위
         "vat_rate": 10,
         "notes": ["본 견적은 ..."],              # 견적 의견(선택)
@@ -32,6 +32,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 import build as B
+import travel
 from build_invoice import long_date_plain
 
 HERE = Path(__file__).resolve().parent
@@ -43,6 +44,8 @@ def main(data_path: Path):
     y, m, dd = e["date"].split("-")
     e["number"] = e.get("number") or f"GY{y}-{m}{dd}-{int(e.get('seq', 1)):03d}"
     exps = [list(x) + [""] * (3 - len(x)) for x in e.get("expenses", [])]
+    for m in travel.resolve_expenses(exps, e.get("travel_address") or e["target"]):
+        print("여비:", m)
     raw = e["fee"] + sum(v or 0 for _, v, _ in exps)
     unit = e.get("round_unit") or 0
     sub = math.floor(raw / unit) * unit if unit else raw
