@@ -236,8 +236,13 @@ def compute(d):
     total_area = 0
     total_value = 0
     for u in d["units"]:
+        # 물건별 격차율: units[].factor_overrides = {"호별요인": {"rate": 1.25, "note": "..."}}
+        ov = u.get("factor_overrides") or {}
+        u_factors = [dict(f, **ov.get(f["cond"], {})) for f in sc["factors"]]
+        uv = mul(*[f["rate"] for f in u_factors])
+        u_vf = None if uv is None else round(uv, 3)
         raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
-                       sc.get("region_factor", 1.0), value_factor)
+                       sc.get("region_factor", 1.0), u_vf)
         if raw_unit is None:
             unit_price = None
         elif sc.get("unit_sig_digits"):
@@ -255,10 +260,12 @@ def compute(d):
         else:
             value = round_to(computed, sc.get("value_round", 1000000), "floor")
         rows.append({"unit": u, "case_unit": selected.get("unit"), "raw_unit": raw_unit,
+                     "factors": u_factors, "value_factor": u_vf,
                      "unit_price": unit_price, "computed": computed, "value": value})
         total_area = None if total_area is None or u["area"] is None else total_area + u["area"]
         total_value = None if total_value is None or value is None else total_value + value
     calc["sc_rows"] = rows
+    calc["factors_differ"] = any(u.get("factor_overrides") for u in d["units"])
     calc["sc_total_area"] = total_area
     calc["sc_total"] = total_value
 
