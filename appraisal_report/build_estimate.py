@@ -32,6 +32,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 import build as B
+import fees
 import travel
 from build_invoice import long_date_plain
 
@@ -46,6 +47,7 @@ def main(data_path: Path):
     exps = [list(x) + [""] * (3 - len(x)) for x in e.get("expenses", [])]
     for m in travel.resolve_expenses(exps, e.get("travel_address") or e["target"]):
         print("여비:", m)
+    e["fee"] = fees.resolve(e["fee"])
     raw = e["fee"] + sum(v or 0 for _, v, _ in exps)
     unit = e.get("round_unit") or 0
     sub = math.floor(raw / unit) * unit if unit else raw

@@ -28,6 +28,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 import build as B
+import fees
 import travel
 
 HERE = Path(__file__).resolve().parent
@@ -47,6 +48,7 @@ def long_date_plain(d):
 def compute_invoice(inv):
     exps = [list(e) for e in inv.get("expenses", [])]
     exp_sum = sum(v or 0 for _, v in exps)
+    inv["fee"] = fees.resolve(inv["fee"])
     raw = inv["fee"] + exp_sum
     unit = inv.get("round_unit") or 0
     subtotal = math.floor(raw / unit) * unit if unit else raw
