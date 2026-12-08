@@ -88,7 +88,7 @@ table.recv { width: 100%; border-collapse: collapse; border-bottom: 2px solid #1
 
     <div class="owner">
       <div class="t">소유자와 의뢰인이 다른 경우{% if R.owner == R.client %}<span class="na">— 해당 없음 (소유자와 의뢰인 동일)</span>{% endif %}</div>
-      <div class="line">본인 소유의 위 물건에 대하여 의뢰인 {{ ' ' * 12 }} 이(가) {{ O.name }}에 감정평가 의뢰함을 동의함.</div>
+      <div class="line">본인 소유의 위 물건에 대하여 의뢰인 {{ R.client if Q.owner_consent else ' ' * 12 }} 이(가) {{ O.name }}에 감정평가 의뢰함을 동의함.</div>
       <div class="line" style="text-align:right;margin-top:1.5mm">년 &nbsp;&nbsp;&nbsp; 월 &nbsp;&nbsp;&nbsp; 일 &nbsp;&nbsp;&nbsp;&nbsp; 소유자(권리자) 성명 {{ ' ' * 14 }} (인)</div>
     </div>
 
