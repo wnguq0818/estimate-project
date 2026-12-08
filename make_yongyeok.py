@@ -4,13 +4,49 @@ d = json.load(open(sys.argv[1], encoding='utf-8'))
 out = os.path.abspath(sys.argv[2])
 e = html.escape
 w = lambda n: f"{n:,}"
-fee, trip, exp = d['fee'], d['travel'], d['expense']
-sub = (fee + trip + exp) // 1000 * 1000
-vat = sub // 10
-tot = sub + vat
-sites = d['sites']
-site_rows = ''.join(f'<tr><th>{e(s.get("label", f"SITE {i+1}"))}</th><td class="c">약 {w(s["value"])}</td></tr>' for i, s in enumerate(sites))
-total_val = sum(s['value'] for s in sites)
+# 감정평가 보수기준 요율표 [하한, 상한, 1만분의], 최저 25만원, 배율(rate)은 최저액을 넘는 구간에만 적용, 천원 미만 절사
+BANDS = [(5e7, 5e8, 11), (5e8, 1e9, 9), (1e9, 5e9, 8), (5e9, 1e10, 7), (1e10, 5e10, 6),
+         (5e10, 1e11, 5), (1e11, 3e11, 4), (3e11, 6e11, 3), (6e11, 1e12, 2), (1e12, float('inf'), 1)]
+def calc_fee(v, mult=1.0):
+    acc = 0
+    for lo, hi, r in BANDS:
+        if v <= lo: break
+        acc += (min(v, hi) - lo) * r / 10000
+    return int((250000 + round(acc * mult)) // 1000 * 1000)
+trip, exp = d['travel'], d['expense']
+def totals(fee):
+    sub = (fee + trip + exp) // 1000 * 1000
+    return sub, sub // 10, sub + sub // 10
+NOTE = '국토교통부 훈령 「감정평가법인등의<br>보수에 관한 기준」을 준수하였음.'
+if 'scenarios' in d:  # 하한가·기준가·상한가 등 가격 기준별 견적
+    sc = [dict(x, fee=x.get('fee') or calc_fee(x['value'], d.get('rate', 1.0))) for x in d['scenarios']]
+    for x in sc: x['sub'], x['vat'], x['tot'] = totals(x['fee'])
+    head = '<tr><th>구분</th>' + ''.join(f'<td class="c h">{e(x["label"])}</td>' for x in sc) + '</tr>'
+    value_table = f'<table class="multi">{head}<tr class="sum"><th>예상 감정평가액</th>' + ''.join(f'<td class="c">약 {w(x["value"])}</td>' for x in sc) + '</tr></table>'
+    if d.get('basis'): value_table += f'<div class="fnote top">{e(d["basis"])}</div>'
+    fee_table = f'<table class="fee multi">{head}'
+    for lab, vals in [('순 수수료(a)', [x['fee'] for x in sc]), ('여비(b)', [trip] * len(sc)), ('물건조사비 등(c)', [exp] * len(sc)),
+                      ('소계(d=a+b+c)', [x['sub'] for x in sc]), ('부가가치세(e)', [x['vat'] for x in sc])]:
+        fee_table += f'<tr><th>{lab}</th>' + ''.join(f'<td class="amt">{w(v)}</td>' for v in vals) + '</tr>'
+    fee_table += '<tr><th>총 수수료(d+e)</th>' + ''.join(f'<td class="amt hl">{w(x["tot"])}</td>' for x in sc) + '</tr></table>'
+    fee_table += f'<div class="fnote">※ 총 수수료는 부가가치세 포함 · {NOTE.replace("<br>", " ")}</div>'
+    result = [dict(label=x['label'], value=x['value'], fee=x['fee'], sub=x['sub'], vat=x['vat'], total=x['tot']) for x in sc]
+else:
+    fee = d.get('fee') or calc_fee(sum(s['value'] for s in d['sites']), d.get('rate', 1.0))
+    sub, vat, tot = totals(fee)
+    sites = d['sites']
+    site_rows = ''.join(f'<tr><th>{e(s.get("label", f"SITE {i+1}"))}</th><td class="c">약 {w(s["value"])}</td></tr>' for i, s in enumerate(sites))
+    total_val = sum(s['value'] for s in sites)
+    value_table = f'<table>{site_rows}<tr class="sum"><th>합계</th><td class="c">약 {w(total_val)}</td></tr></table>'
+    fee_table = f'''<table class="fee">
+<tr><th>순 수수료(a)</th><td class="amt">{w(fee)}</td><td class="note" rowspan="5">{NOTE}</td></tr>
+<tr><th>여비(b)</th><td class="amt">{w(trip)}</td></tr>
+<tr><th>물건조사비 등(c)</th><td class="amt">{w(exp)}</td></tr>
+<tr><th>소계(d=a+b+c)</th><td class="amt">{w(sub)}</td></tr>
+<tr><th>부가가치세(e)</th><td class="amt">{w(vat)}</td></tr>
+<tr><th>총 수수료(d+e)</th><td class="amt hl">{w(tot)}</td><td class="note">부가가치세 포함</td></tr>
+</table>'''
+    result = dict(fee=fee, sub=sub, vat=vat, total=tot)
 doc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>용역 견적서</title><style>
 @page {{ size: A4; margin: 0; }}
 :root {{ --green: #16443a; --gold: #a8873a; --gold-lt: #cfbd92; --head: #e7eeeb; --cream: #fbf1dc; --line: #b9c3bf; }}
@@ -36,6 +72,13 @@ td.c {{ text-align: center; }}
 tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700; }}
 .fee td.amt {{ text-align: right; width: 34%; }}
 .fee td.note {{ border-left: 0.25mm solid var(--line); text-align: center; font-size: 9pt; line-height: 1.7; color: #444; }}
+.multi td.h {{ background: var(--head); font-weight: 700; color: #1f3b34; }}
+.multi td {{ border-left: 0.25mm solid var(--line); white-space: nowrap; }}
+.multi tr.sum td {{ font-size: 11pt; }}
+.multi th {{ width: 34mm; }}
+.fee.multi td.amt {{ width: auto; }}
+.fnote {{ font-size: 8.5pt; color: #555; margin-top: 1.5mm; text-align: right; }}
+.fnote.top {{ text-align: left; margin: 1.5mm 0 0; color: #333; }}
 .submit {{ text-align: center; margin-top: 6mm; line-height: 2.1; }}
 .sign {{ text-align: center; margin-top: 2mm; margin-bottom: 4mm; }}
 .sign .firm {{ font-size: 20pt; font-weight: 800; letter-spacing: 3pt; }}
@@ -59,16 +102,9 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 <tr><th>기준시점</th><td>{e(d.get('basedate') or '-')}</td></tr>
 </table>
 <div class="tag">예상 감정평가액(원)</div>
-<table>{site_rows}<tr class="sum"><th>합계</th><td class="c">약 {w(total_val)}</td></tr></table>
+{value_table}
 <div class="tag">예상 수수료(원)</div>
-<table class="fee">
-<tr><th>순 수수료(a)</th><td class="amt">{w(fee)}</td><td class="note" rowspan="5">국토교통부 훈령 「감정평가법인등의<br>보수에 관한 기준」을 준수하였음.</td></tr>
-<tr><th>여비(b)</th><td class="amt">{w(trip)}</td></tr>
-<tr><th>물건조사비 등(c)</th><td class="amt">{w(exp)}</td></tr>
-<tr><th>소계(d=a+b+c)</th><td class="amt">{w(sub)}</td></tr>
-<tr><th>부가가치세(e)</th><td class="amt">{w(vat)}</td></tr>
-<tr><th>총 수수료(d+e)</th><td class="amt hl">{w(tot)}</td><td class="note">부가가치세 포함</td></tr>
-</table>
+{fee_table}
 <div class="submit">상기와 같이 견적서를 제출합니다<br>{e(d['date'])}</div>
 <div class="sign"><div class="firm">감정평가사사무소 경율</div><div class="rep">대표 감정평가사&nbsp;&nbsp;이 민 수</div></div>
 <div class="bank"><span>입금계좌</span><b>카카오뱅크 3333-05-6170233</b></div>
@@ -79,4 +115,4 @@ hp = out[:-4] + '.html'
 open(hp, 'w', encoding='utf-8').write(doc)
 subprocess.run(['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '--headless', '--no-sandbox', '--disable-gpu',
                 '--no-pdf-header-footer', f'--print-to-pdf={out}', 'file://' + hp], stderr=subprocess.DEVNULL, check=True)
-print(json.dumps(dict(sub=sub, vat=vat, total=tot), ensure_ascii=False))
+print(json.dumps(result, ensure_ascii=False))
