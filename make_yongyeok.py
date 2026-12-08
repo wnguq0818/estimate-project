@@ -18,27 +18,8 @@ def totals(fee):
     sub = (fee + trip + exp) // 1000 * 1000
     return sub, sub // 10, sub + sub // 10
 NOTE = '국토교통부 훈령 「감정평가법인등의<br>보수에 관한 기준」을 준수하였음.'
-if 'scenarios' in d:  # 하한가·기준가·상한가 등 가격 기준별 견적
-    sc = [dict(x, fee=x.get('fee') or calc_fee(x['value'], d.get('rate', 1.0))) for x in d['scenarios']]
-    for x in sc: x['sub'], x['vat'], x['tot'] = totals(x['fee'])
-    head = '<tr><th>구분</th>' + ''.join(f'<td class="c h">{e(x["label"])}</td>' for x in sc) + '</tr>'
-    value_table = f'<table class="multi">{head}<tr class="sum"><th>예상 감정평가액</th>' + ''.join(f'<td class="c">약 {w(x["value"])}</td>' for x in sc) + '</tr></table>'
-    if d.get('basis'): value_table += f'<div class="fnote top">{e(d["basis"])}</div>'
-    fee_table = f'<table class="fee multi">{head}'
-    for lab, vals in [('순 수수료(a)', [x['fee'] for x in sc]), ('여비(b)', [trip] * len(sc)), ('물건조사비 등(c)', [exp] * len(sc)),
-                      ('소계(d=a+b+c)', [x['sub'] for x in sc]), ('부가가치세(e)', [x['vat'] for x in sc])]:
-        fee_table += f'<tr><th>{lab}</th>' + ''.join(f'<td class="amt">{w(v)}</td>' for v in vals) + '</tr>'
-    fee_table += '<tr><th>총 수수료(d+e)</th>' + ''.join(f'<td class="amt hl">{w(x["tot"])}</td>' for x in sc) + '</tr></table>'
-    fee_table += f'<div class="fnote">※ 총 수수료는 부가가치세 포함 · {NOTE.replace("<br>", " ")}</div>'
-    result = [dict(label=x['label'], value=x['value'], fee=x['fee'], sub=x['sub'], vat=x['vat'], total=x['tot']) for x in sc]
-else:
-    fee = d.get('fee') or calc_fee(sum(s['value'] for s in d['sites']), d.get('rate', 1.0))
-    sub, vat, tot = totals(fee)
-    sites = d['sites']
-    site_rows = ''.join(f'<tr><th>{e(s.get("label", f"SITE {i+1}"))}</th><td class="c">약 {w(s["value"])}</td></tr>' for i, s in enumerate(sites))
-    total_val = sum(s['value'] for s in sites)
-    value_table = f'<table>{site_rows}<tr class="sum"><th>합계</th><td class="c">약 {w(total_val)}</td></tr></table>'
-    fee_table = f'''<table class="fee">
+def single_fee_table(fee, sub, vat, tot):
+    return f'''<table class="fee">
 <tr><th>순 수수료(a)</th><td class="amt">{w(fee)}</td><td class="note" rowspan="5">{NOTE}</td></tr>
 <tr><th>여비(b)</th><td class="amt">{w(trip)}</td></tr>
 <tr><th>물건조사비 등(c)</th><td class="amt">{w(exp)}</td></tr>
@@ -46,6 +27,32 @@ else:
 <tr><th>부가가치세(e)</th><td class="amt">{w(vat)}</td></tr>
 <tr><th>총 수수료(d+e)</th><td class="amt hl">{w(tot)}</td><td class="note">부가가치세 포함</td></tr>
 </table>'''
+if 'scenarios' in d:  # 하한가·기준가·상한가 등 가격 기준별 견적
+    sc = [dict(x, fee=x.get('fee') or calc_fee(x['value'], d.get('rate', 1.0))) for x in d['scenarios']]
+    for x in sc: x['sub'], x['vat'], x['tot'] = totals(x['fee'])
+    head = '<tr><th>구분</th>' + ''.join(f'<td class="c h">{e(x["label"])}</td>' for x in sc) + '</tr>'
+    value_table = f'<table class="multi">{head}<tr class="sum"><th>예상 감정평가액</th>' + ''.join(f'<td class="c">약 {w(x["value"])}</td>' for x in sc) + '</tr></table>'
+    if d.get('basis'): value_table += f'<div class="fnote top">{e(d["basis"])}</div>'
+    if 'fee_on' in d:  # 수수료는 한 가격 기준으로만 산정
+        x = next(x for x in sc if x['label'] == d['fee_on'])
+        fee_table = f'<div class="fnote top" style="margin:0 0 1.5mm">※ 수수료는 {e(x["label"])}(약 {w(x["value"])}원) 기준으로 산정</div>' + single_fee_table(x['fee'], x['sub'], x['vat'], x['tot'])
+        result = dict(basis=x['label'], fee=x['fee'], sub=x['sub'], vat=x['vat'], total=x['tot'])
+    else:
+        fee_table = f'<table class="fee multi">{head}'
+        for lab, vals in [('순 수수료(a)', [x['fee'] for x in sc]), ('여비(b)', [trip] * len(sc)), ('물건조사비 등(c)', [exp] * len(sc)),
+                          ('소계(d=a+b+c)', [x['sub'] for x in sc]), ('부가가치세(e)', [x['vat'] for x in sc])]:
+            fee_table += f'<tr><th>{lab}</th>' + ''.join(f'<td class="amt">{w(v)}</td>' for v in vals) + '</tr>'
+        fee_table += '<tr><th>총 수수료(d+e)</th>' + ''.join(f'<td class="amt hl">{w(x["tot"])}</td>' for x in sc) + '</tr></table>'
+        fee_table += f'<div class="fnote">※ 총 수수료는 부가가치세 포함 · {NOTE.replace("<br>", " ")}</div>'
+        result = [dict(label=x['label'], value=x['value'], fee=x['fee'], sub=x['sub'], vat=x['vat'], total=x['tot']) for x in sc]
+else:
+    fee = d.get('fee') or calc_fee(sum(s['value'] for s in d['sites']), d.get('rate', 1.0))
+    sub, vat, tot = totals(fee)
+    sites = d['sites']
+    site_rows = ''.join(f'<tr><th>{e(s.get("label", f"SITE {i+1}"))}</th><td class="c">약 {w(s["value"])}</td></tr>' for i, s in enumerate(sites))
+    total_val = sum(s['value'] for s in sites)
+    value_table = f'<table>{site_rows}<tr class="sum"><th>합계</th><td class="c">약 {w(total_val)}</td></tr></table>'
+    fee_table = single_fee_table(fee, sub, vat, tot)
     result = dict(fee=fee, sub=sub, vat=vat, total=tot)
 doc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>용역 견적서</title><style>
 @page {{ size: A4; margin: 0; }}
