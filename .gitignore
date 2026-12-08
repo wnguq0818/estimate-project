@@ -11,3 +11,6 @@ appraisal_report/output/*
 
 # 도장·서명 등 비공개 자료 — 저장소에 올리지 않음
 appraisal_report/private/
+
+# 사용자 확인용으로 루트에 복사한 건별 PDF(개인정보 포함) — 저장소에 올리지 않음
+/*.pdf
