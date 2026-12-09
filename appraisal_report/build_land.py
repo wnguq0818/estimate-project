@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""감정평가사사무소 경율 — 토지·건물 감정평가서 생성기.
+
+    python3 build_land.py cases/<건>.json [--html-only]
+
+토지: 공시지가기준법(그 밖의 요인 보정은 거래사례 기준) + 거래사례비교법으로 합리성 검토
+건물: 원가법(정액법)
+지분: report.share = [분자, 분모] 이면 전체가액 × 지분, 백만원 미만 절사(report.final_round)
+"""
+import argparse
+import json
+import math
+import re
+import subprocess
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader
+
+import build as B
+
+HERE = Path(__file__).resolve().parent
+
+
+def time_factor(periods):
+    """periods: [[기간, 변동률(%), 일수, 기간일수], ...] → (시점수정치, 산식)."""
+    t, terms = 1.0, []
+    for label, rate, days, total in periods:
+        r = rate / 100
+        t *= 1 + r * days / total
+        terms.append(f"(1 + {r:.5f})" if days == total else f"(1 + {r:.5f} × {days}/{total})")
+    return round(t, 5), " × ".join(terms)
+
+
+def prod(xs, nd=3):
+    out = 1.0
+    for x in xs:
+        out *= x
+    return round(out, nd)
+
+
+def trade_land_unit(t):
+    """거래가격에서 건물가격(신축단가 × 잔존/내용 × 면적)을 빼고 토지면적으로 나눈 토지단가."""
+    bunit = math.floor(t["bldg_unit"] * t["bldg_remain"] / t["bldg_life"] / 1000) * 1000 if t.get("bldg_area") else 0
+    bval = bunit * (t.get("bldg_area") or 0)
+    land = t["price"] - bval
+    return dict(bldg_applied=bunit, bldg_value=bval, land_value=land, unit=land / t["land_area"])
+
+
+def compute(d):
+    c = {}
+    L, S = d["land"], d["standard"]
+    # 표준지 시점수정
+    c["std_time"], c["std_time_formula"] = time_factor(d["std_time"]["periods"])
+    c["std_indiv"] = prod(f[1] for f in d["std_factors"])
+
+    # 그 밖의 요인 보정 (거래사례 기준)
+    of = d["other_factor"]
+    tr = trade_land_unit(of["trade"])
+    of_time, of_formula = time_factor(of["time_periods"])
+    of_indiv = prod(f[1] for f in of["factors"])
+    std_at_base = S["price"] * c["std_time"]
+    case_based = tr["unit"] * of_time * of.get("region_factor", 1) * of_indiv
+    ratio = case_based / std_at_base
+    nd = of.get("decimals", 2)
+    adopted = math.floor(ratio * 10 ** nd + 1e-9) / 10 ** nd
+    c["of"] = dict(tr, time=of_time, formula=of_formula, indiv=of_indiv, std_at_base=std_at_base,
+                   case_based=case_based, ratio=ratio, adopted=adopted)
+
+    # 토지단가·토지가액
+    raw = S["price"] * c["std_time"] * d.get("region_factor", 1) * c["std_indiv"] * adopted
+    unit = B.round_to(raw, L.get("unit_round", 100000))
+    c["land_raw"], c["land_unit"] = raw, unit
+    c["land_rows"] = [dict(p, value=unit * p["area"]) for p in L["parcels"]]
+    c["land_area"] = sum(p["area"] for p in L["parcels"])
+    c["land_total"] = sum(r["value"] for r in c["land_rows"])
+
+    # 거래사례비교법 (합리성 검토)
+    tc = d.get("trade_check")
+    if tc:
+        t2 = trade_land_unit(tc["trade"])
+        t2_time, t2_formula = time_factor(tc["time_periods"])
+        t2_indiv = prod(f[1] for f in tc["factors"])
+        raw2 = t2["unit"] * tc.get("situation", 1) * t2_time * tc.get("region_factor", 1) * t2_indiv
+        c["tc"] = dict(t2, time=t2_time, formula=t2_formula, indiv=t2_indiv, raw=raw2,
+                       unit_price=B.round_to(raw2, L.get("unit_round", 100000)))
+
+    # 건물 원가법
+    bd = d["building"]
+    remain = bd["life"] - bd["elapsed"]
+    rows = []
+    for f in bd["floors"]:
+        applied = math.floor(f["unit"] * remain / bd["life"] / 1000) * 1000
+        rows.append(dict(f, remain=remain, applied=applied, value=round(applied * f["area"])))
+    c["bldg_rows"] = rows
+    c["bldg_remain"] = remain
+    c["bldg_area"] = round(sum(r["area"] for r in rows), 4)
+    c["bldg_total"] = math.floor(sum(r["value"] for r in rows) / 1000) * 1000
+
+    # 합계·지분
+    c["whole"] = c["land_total"] + c["bldg_total"]
+    sh = d["report"].get("share")
+    fr = d["report"].get("final_round", 1000000)
+    if sh:
+        n, m = sh
+        c["land_share"] = c["land_total"] * n / m
+        c["bldg_share"] = c["bldg_total"] * n / m
+        c["share_raw"] = c["whole"] * n / m
+        c["final"] = math.floor(c["share_raw"] / fr) * fr
+    else:
+        c["final"] = math.floor(c["whole"] / fr) * fr
+    c["final_korean"] = B.korean_amount(c["final"])
+    return c
+
+
+def build(data_path: Path, html_only=False):
+    d = json.loads(data_path.read_text(encoding="utf-8"))
+    rpt = d["report"]
+    y, m, dd = rpt["received_date"].split("-")
+    rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
+    c = compute(d)
+    base = data_path.parent.parent
+
+    env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True,
+                      trim_blocks=True, lstrip_blocks=True)
+    env.filters.update(won=B.won, num=B.num, area=B.area, dotted=B.dotted, long_date=B.long_date,
+                       nl2br=B.nl2br, korean=B.korean_amount, fmt=B.fmt)
+    env.globals["img"] = lambda p: B.img_src(p, base)
+    # 구분건물 양식의 CSS를 그대로 쓴다
+    css = re.search(r"<style>(.*?)</style>", (HERE / "templates/report.html.j2").read_text(encoding="utf-8"), re.S).group(1)
+    maps = d.get("maps", {})
+    c["maps"] = {k: B.prep_map(maps.get(k), base, (maps.get("markers") or {}).get(k),
+                               (maps.get("centers") or {}).get(k)) for k in ("wide", "detail")}
+
+    html = env.get_template("report_land.html.j2").render(d=d, c=c, css=css)
+    out_dir = HERE / "output"
+    out_dir.mkdir(exist_ok=True)
+    html_path = out_dir / f"{rpt['number']}.html"
+    html_path.write_text(html, encoding="utf-8")
+    print(f"HTML: {html_path}")
+    of = c["of"]
+    print(f"표준지 시점 {c['std_time']}, 개별 {c['std_indiv']}, 그밖요인 {of['ratio']:.4f} → {of['adopted']}"
+          f" (사례 시점 {of['time']}, 개별 {of['indiv']})")
+    print(f"토지단가 {B.won(c['land_raw'])} → {B.won(c['land_unit'])}, 토지 {B.won(c['land_total'])}, "
+          f"건물 {B.won(c['bldg_total'])}, 전체 {B.won(c['whole'])}")
+    if c.get("tc"):
+        print(f"거래사례비교법 {B.won(c['tc']['raw'])} → {B.won(c['tc']['unit_price'])}")
+    print(f"감정평가액: {B.won(c['final'])}원 ({c['final_korean']}원정)")
+    if not html_only:
+        pdf_path = out_dir / f"{rpt['number']}.pdf"
+        subprocess.run(["node", str(HERE / "to_pdf.js"), str(html_path), str(pdf_path)], check=True)
+        print(f"PDF : {pdf_path}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("data")
+    ap.add_argument("--html-only", action="store_true")
+    a = ap.parse_args()
+    build(Path(a.data).resolve(), a.html_only)

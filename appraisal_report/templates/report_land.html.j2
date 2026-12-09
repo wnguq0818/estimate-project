@@ -1,0 +1,390 @@
+{% set R = d.report %}{% set O = d.office %}{% set L = d.land %}{% set S = d.standard %}{% set BD = d.building %}{% set OF = d.other_factor %}{% set TC = d.trade_check %}
+{% set SH = R.share %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>감정평가서 {{ R.number }} — {{ O.name }}</title>
+<style>{{ css|safe }}
+.tbl.s td, .tbl.s th { font-size: 8.4pt; padding: 1.1mm 1.2mm; }
+</style>
+</head>
+<body>
+{% set P1 = d.land.parcels[0] %}
+{% set ADDR = L.si_do ~ ' ' ~ L.si_gun_gu ~ ' ' ~ L.dong ~ ' ' ~ P1.jibun %}
+{% macro f3(x) %}{{ '%.3f'|format(x) }}{% endmacro %}
+{% macro f5(x) %}{{ '%.5f'|format(x) }}{% endmacro %}
+{% macro f2(x) %}{{ '%.2f'|format(x) }}{% endmacro %}
+{% macro dd(s) %}{{ s|replace('-', '.') }}{% endmacro %}
+
+{# ============================================================ 표지 #}
+<section class="page cover">
+  <div class="frame"></div><div class="band"></div>
+  <div class="inner">
+    <h1>감정평가서</h1>
+    <div class="en">APPRAISAL REPORT</div>
+    <div class="meta">
+      <table>
+        <tr><td class="k"><span>건명</span> :</td><td class="v">{{ R.title }}</td></tr>
+        <tr><td class="k"><span>의뢰인</span> :</td><td class="v">{{ R.client }}</td></tr>
+        <tr><td class="k"><span>감정서번호</span> :</td><td class="v">{{ R.number }}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="notice">
+    이 감정평가서는 감정평가 의뢰목적 외의 목적에 사용하거나<br>
+    타인(의뢰인 또는 제출처가 아닌 자)이 사용할 수 없을 뿐 아니라<br>
+    복사, 개작(<span class="hj">改作</span>), 전재(<span class="hj">轉載</span>)할 수 없으며 이로 인한 결과에 대하여<br>
+    감정평가법인등은 책임을 지지 않습니다.
+  </div>
+  <div class="office">
+    <div class="name">감정평가사사무소 <em>{{ O.name_short }}</em></div>
+    <div class="contact"><span>TEL. {{ O.tel }}</span>{% if O.mobile %}<span>H.P. {{ O.mobile }}</span>{% endif %}</div>
+    <div class="contact" style="font-weight:400;margin-top:1mm">{{ O.address }}</div>
+  </div>
+</section>
+
+{# ============================================================ 감정평가표 #}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title">(부동산) 감정평가표</div>
+  <div class="rule"><i></i><i></i></div>
+  <div class="oath">
+    <p>본인은 감정평가에 관한 법규를 준수하고 감정평가이론에 따라 성실하고 공정하게 이 감정평가서를 작성하였기에 서명날인합니다.</p>
+    <div class="sign">
+      <div class="who"><b>감정평가사</b><br>{{ O.appraiser }}</div>
+      <div class="sigimg" style="border:0">{% if img(O.signature_image) %}<img src="{{ img(O.signature_image) }}">{% endif %}</div>
+      <div class="seal" style="border:0">{% if img(O.seal_image) %}<img src="{{ img(O.seal_image) }}">{% endif %}</div>
+    </div>
+  </div>
+  <table class="form">
+    <colgroup><col style="width:9mm"><col style="width:22mm"><col><col style="width:12mm"><col style="width:27mm"><col style="width:27mm"><col style="width:27mm"></colgroup>
+    <tr><th colspan="2">감정평가액</th><td colspan="5" class="amount">{{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</td></tr>
+    <tr><th colspan="2">의 뢰 인</th><td colspan="2">{{ R.client }}</td><th>감정평가 목적</th><td colspan="2">{{ R.purpose }}</td></tr>
+    <tr><th colspan="2">제 출 처</th><td colspan="2">{{ R.submit_to }}</td><th>기 준 가 치</th><td colspan="2">{{ R.value_basis }}</td></tr>
+    <tr><th colspan="2">소 유 자</th><td colspan="2">{{ R.owner }}</td><th>감정평가조건</th><td colspan="2">{{ R.conditions }}</td></tr>
+    <tr><th colspan="2" rowspan="2">물건목록<br>표시근거</th><td colspan="2" rowspan="2" style="white-space:pre-line;font-size:9pt">{{ R.basis_docs }}</td><th>기 준 시 점</th><th>조 사 기 간</th><th>작 성 일</th></tr>
+    <tr style="white-space:nowrap"><td>{{ R.base_date|dotted }}</td><td>{{ R.survey_date|dotted }}</td><td>{{ R.written_date|dotted }}</td></tr>
+    <tr><th colspan="2">기타 참고사항</th><td colspan="5" style="text-align:left">{{ R.other_notes or '' }}</td></tr>
+  </table>
+  <table class="form" style="margin-top:-1.5px">
+    <colgroup><col style="width:9mm"><col style="width:20mm"><col style="width:24mm"><col style="width:20mm"><col style="width:24mm"><col style="width:24mm"><col></colgroup>
+    <tr><td rowspan="9" class="vert">평가내용</td><th colspan="2">공부(<span class="hj">公簿</span>)(의뢰)</th><th colspan="2">사 정</th><th colspan="2">감 정 평 가 액</th></tr>
+    <tr><th>종 류</th><th>면적 또는 수량(㎡)</th><th>종 류</th><th>면적 또는 수량(㎡)</th><th>단 가</th><th>금 액</th></tr>
+    {% for r in c.land_rows %}<tr style="height:11mm"><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td style="text-align:right">{{ c.land_unit|won }}</td><td style="text-align:right">{{ r.value|won }}</td></tr>{% endfor %}
+    <tr style="height:11mm"><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>-</td><td style="text-align:right">{{ c.bldg_total|won }}</td></tr>
+    <tr style="height:11mm"><td colspan="4">소 계 (전체)</td><td></td><td style="text-align:right">{{ c.whole|won }}</td></tr>
+    {% if SH %}<tr style="height:11mm"><td colspan="4">지분 {{ SH[0] }}/{{ SH[1] }}</td><td></td><td style="text-align:right">{{ c.final|won }}</td></tr>{% endif %}
+    <tr style="height:11mm"><td></td><td colspan="4"><span class="ihy">이하여백</span></td><td></td></tr>
+    <tr style="height:11mm"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr class="total"><th>합 계</th><td></td><td></td><td></td><td></td><td class="amount" style="text-align:right !important;font-size:10.5pt !important">₩{{ c.final|won }}.-</td></tr>
+  </table>
+  <table class="form" style="margin-top:2mm">
+    <tr><td style="height:30mm;text-align:left;vertical-align:top;padding:5mm 8mm">
+      <b>감정평가액의 산출근거 및 결정의견</b>
+      <div style="text-align:center;margin-top:8mm;letter-spacing:2.2em;font-weight:700">"별지참조"</div>
+    </td></tr>
+  </table>
+</section>
+
+{# ============================================================ 산출근거 및 결정의견 #}
+{% set pg = namespace(n=0) %}
+{% macro op_open() -%}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="opbar">감정평가액의 산출근거 및 결정 의견</div>
+  <div class="opbody">
+{%- endmacro %}
+{% macro op_close(n) -%}
+  </div>
+  <div class="pfoot"><span style="min-width:30mm">{{ O.name }}</span><span class="pn">- {{ n }} -</span><span style="min-width:30mm"></span></div>
+</section>
+{%- endmacro %}
+
+{# ---- Ⅰ 개요 #}{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h2 class="chap">Ⅰ. 감정평가 개요</h2>
+<h3 class="sec">1. 감정평가 목적</h3>
+<p class="ind">본건은 {{ L.si_do }} {{ L.si_gun_gu }} {{ L.dong }} 소재 {{ R.landmark }}에 위치하는 토지 및 건물{% if SH %} 중 지분({{ SH[0] }}/{{ SH[1] }}){% endif %}로서, {{ R.purpose }} 목적의 감정평가임.</p>
+<h3 class="sec">2. 감정평가의 근거 및 기준</h3>
+<p class="ind">본 감정평가는 「감정평가 및 감정평가사에 관한 법률」, 「감정평가에 관한 규칙」, 「감정평가 실무기준」 등 관계법령의 규정과 제반 감정평가이론을 적용하여 감정평가하였음.</p>
+<h3 class="sec">3. 기준가치 및 감정평가조건</h3>
+<p class="ind">가. 본건은 「감정평가에 관한 규칙」 제5조 제1항의 “{{ R.value_basis }}”를 기준으로 하였음.</p>
+<p class="ind">나. {% if R.conditions in ['-', '', None] %}별도의 감정평가 조건은 없음.{% else %}{{ R.conditions }}{% endif %}</p>
+<h3 class="sec">4. 기준시점 결정 및 그 이유</h3>
+{% if R.base_date_basis == '제시' %}<p class="ind">「감정평가에 관한 규칙」 제9조 제2항 단서에 따라 기준시점이 미리 정해진 경우로서 그 날짜에 가격조사가 가능하므로, 귀 제시일인 <span class="hl">{{ R.base_date|long_date }}</span>을 기준시점으로 결정함.</p>
+{% else %}<p class="ind">「감정평가에 관한 규칙」 제9조 제2항에 따라 가격조사완료일인 <span class="hl">{{ R.base_date|long_date }}</span>을 기준시점으로 결정함.</p>{% endif %}
+<h3 class="sec">5. 실지조사 실시기간 및 내용</h3>
+<p class="ind">「감정평가에 관한 규칙」 제10조 제1항에 따라 본건 감정평가를 위한 실지조사는 {{ R.survey_date|long_date }}에 시행하여 대상물건의 현황 등을 직접 조사하고 가격자료를 수집하여 분석하였음.</p>
+<h3 class="sec">6. 감정평가방법</h3>
+<h4 class="sub">가. 감정평가 방식</h4>
+<ol class="paren ind">
+  <li>1) 원가방식 : 원가법 및 적산법 등 비용성의 원리에 기초한 감정평가방식</li>
+  <li>2) 비교방식 : 공시지가기준법 및 거래사례비교법, 임대사례비교법 등 시장성의 원리에 기초한 감정평가방식</li>
+  <li>3) 수익방식 : 수익환원법 및 수익분석법 등 수익성의 원리에 기초한 감정평가방식</li>
+</ol>
+<h4 class="sub">나. 토지</h4>
+<p class="ind">「감정평가 및 감정평가사에 관한 법률」 제3조 제1항 및 「감정평가에 관한 규칙」 제14조에 따라 대상토지와 이용가치가 비슷하다고 인정되는 표준지공시지가를 기준으로 시점수정, 지역요인 및 개별요인 비교, 그 밖의 요인 보정을 거쳐 대상토지의 가액을 산정하는 공시지가기준법을 적용하였음.</p>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h4 class="sub">다. 건물</h4>
+<p class="ind">「감정평가에 관한 규칙」 제15조에 따라 대상건물의 재조달원가에 감가수정을 하여 기준시점 현재의 가액을 산정하는 원가법을 적용하였음.</p>
+<h4 class="sub">라. 시산가액의 합리성 검토</h4>
+<p class="ind">「감정평가에 관한 규칙」 제12조 제2항에 따라 토지는 공시지가기준법에 의한 시산가액을 거래사례비교법에 의한 시산가액과 비교하여 그 합리성을 검토하였음. 건물은 건물만의 거래사례 포착이 어렵고 토지·건물 전체의 수익에서 건물 귀속분을 분리하기 곤란하여 다른 방법에 의한 합리성 검토를 생략하였음.</p>
+<h4 class="sub">마. 일괄 · 구분 · 부분감정평가를 시행한 경우 그 이유 및 내용</h4>
+<p class="ind">{% if SH %}본건은 토지 및 건물 중 지분({{ SH[0] }}/{{ SH[1] }})에 대한 감정평가로서, 토지와 건물 전체의 가액을 산정한 후 지분비율을 적용하여 감정평가액을 결정하였음.{% else %}해당 없음.{% endif %}</p>
+<h3 class="sec">7. 그 밖의 사항</h3>
+{% for t in d.opinion.other %}<p class="ind">{{ '가나다라마바사'[loop.index0] }}. {{ t }}</p>{% endfor %}
+
+<h2 class="chap" style="margin-top:10mm">Ⅱ. 대상물건의 개요</h2>
+<h3 class="sec">1. 대상토지</h3>
+<table class="tbl s">
+  <tr><th>일련<br>번호</th><th>소재지</th><th>지목</th><th>면적(㎡)</th><th>용도지역<br>이용상황</th><th>도로교통</th><th>형상<br>지세</th><th>개별공시지가<br>(원/㎡)</th></tr>
+  {% for p in L.parcels %}<tr><td>{{ p.no }}</td><td>{{ L.si_gun_gu }} {{ L.dong }}<br>{{ p.jibun }}</td><td>{{ p.category }}</td><td>{{ p.area|area }}</td><td>{{ p.zoning }}<br>{{ p.use }}</td><td>{{ p.road }}</td><td>{{ p.shape }}<br>{{ p.topo }}</td><td>{{ p.posted_price|won }}</td></tr>{% endfor %}
+</table>
+<h3 class="sec">2. 대상건물</h3>
+<table class="tbl s">
+  <tr><th>일련<br>번호</th><th>소재지</th><th>구조 및 층수</th><th>층</th><th>공부상 용도</th><th>면적(㎡)</th><th>사용승인일</th></tr>
+  {% for f in BD.floors %}<tr>{% if loop.first %}<td rowspan="{{ BD.floors|length }}">가</td><td rowspan="{{ BD.floors|length }}">{{ L.si_gun_gu }} {{ L.dong }}<br>{{ P1.jibun }}</td><td rowspan="{{ BD.floors|length }}">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td>{% endif %}<td>{{ f.floor }}</td><td>{{ f.use }}</td><td>{{ f.area|area }}</td>{% if loop.first %}<td rowspan="{{ BD.floors|length }}">{{ BD.approval_date|replace('-', '.') }}</td>{% endif %}</tr>{% endfor %}
+  <tr class="total"><td colspan="5">합 계</td><td>{{ c.bldg_area|area }}</td><td></td></tr>
+</table>
+{{ op_close(pg.n) }}
+
+{# ---- Ⅲ 토지 #}{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h2 class="chap">Ⅲ. 토지가액의 산출근거</h2>
+<h3 class="sec">1. 공시지가기준법</h3>
+<h4 class="sub">가. 산출개요</h4>
+<div class="formula">토지단가 = 비교표준지 공시지가 × 시점수정 × 지역요인 × 개별요인 × 그 밖의 요인 보정</div>
+<h4 class="sub">나. 비교표준지 선정</h4>
+<table class="tbl s">
+  <tr><th>기호</th><th>소재지</th><th>면적(㎡)</th><th>지목</th><th>이용상황</th><th>용도지역</th><th>도로교통</th><th>형상<br>지세</th><th>공시지가<br>(원/㎡)</th></tr>
+  <tr><td>{{ S.no }}</td><td>{{ S.addr }}<br>{{ S.jibun }}</td><td>{{ S.area|area }}</td><td>{{ S.category }}</td><td>{{ S.use }}</td><td>{{ S.zoning }}</td><td>{{ S.road }}</td><td>{{ S.shape }}<br>{{ S.topo }}</td><td>{{ S.price|won }}</td></tr>
+</table>
+<p class="note">※ 공시기준일 : {{ S.notice_date|dotted }}{% if S.note %} / 비고 : {{ S.note }}{% endif %}</p>
+<p class="ind">(선정사유) 「감정평가에 관한 규칙」 제14조 제2항 제1호에 따라 {{ S.reason }}</p>
+<h4 class="sub">다. 시점수정</h4>
+<p class="ind">「감정평가에 관한 규칙」 제14조 제2항 제2호에 따라 국토교통부장관이 조사·발표하는 비교표준지가 있는 시·군·구의 같은 용도지역 지가변동률을 적용하였음.</p>
+<table class="tbl s">
+  <colgroup><col style="width:24%"><col style="width:16%"><col><col style="width:18%"></colgroup>
+  <tr><th>기간</th><th>대상지역<br>(용도지역)</th><th>산출근거</th><th>시점수정치</th></tr>
+  <tr><td>{{ d.std_time.from|dotted }} ~<br>{{ d.std_time.to|dotted }}</td><td>{{ d.std_time.region }}<br>({{ d.std_time.zone }})</td><td class="l">{% for p in d.std_time.periods %}{{ p[0] }} : {{ p[1] }}%<br>{% endfor %}{{ c.std_time_formula }}</td><td>{{ f5(c.std_time) }}</td></tr>
+</table>
+{% if d.std_time.note %}<p class="note">※ {{ d.std_time.note }}</p>{% endif %}
+<h4 class="sub">라. 지역요인 비교</h4>
+<p class="ind">{{ d.region_text }} ({{ f2(d.region_factor) }})</p>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h4 class="sub">마. 개별요인 비교</h4>
+<table class="tbl s">
+  <tr><th>구분</th>{% for f in d.std_factors %}<th>{{ f[0]|replace('조건', '') }}</th>{% endfor %}<th>누계</th></tr>
+  <tr><td>격차율</td>{% for f in d.std_factors %}<td>{{ f2(f[1]) }}</td>{% endfor %}<td>{{ f3(c.std_indiv) }}</td></tr>
+</table>
+<table class="tbl s">
+  <colgroup><col style="width:20%"><col style="width:13%"><col></colgroup>
+  <tr><th>조건</th><th>격차율</th><th>비고</th></tr>
+  {% for f in d.std_factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">본건은 비교표준지 대비 {{ f[2] }}.</td></tr>{% endfor %}
+</table>
+
+<h4 class="sub">바. 그 밖의 요인 보정</h4>
+<h5 class="ssub">1) 근거 및 필요성</h5>
+<p class="ind">「감정평가에 관한 규칙」 제14조 제2항 제5호 및 「감정평가 실무기준」(610-1.5.2.5)에 따라 시점수정, 지역요인 및 개별요인의 비교 외에 대상토지의 가치에 영향을 미치는 사항이 있는 경우 그 밖의 요인 보정을 할 수 있음. 비교표준지 공시지가가 인근지역의 시장가치 수준을 충분히 반영하지 못하고 있어 그 밖의 요인 보정이 필요함.</p>
+<h5 class="ssub">2) 그 밖의 요인 보정의 기준 사례 (거래사례)</h5>
+{% set T = OF.trade %}
+<div class="src">[자료출처 : {{ T.source }}]</div>
+<table class="tbl s">
+  <tr><th>기호</th><th>소재지</th><th>지목<br>이용상황</th><th>용도지역</th><th>토지면적<br>(㎡)</th><th>건물면적<br>(㎡)</th><th>거래가격(원)</th><th>거래시점</th></tr>
+  <tr><td>{{ T.no }}</td><td>{{ T.addr }}<br>{{ T.jibun }}</td><td>{{ T.category }}<br>{{ T.use }}</td><td>{{ T.zoning }}</td><td>{{ T.land_area|area }}</td><td>{{ T.bldg_area|area }}</td><td>{{ T.price|won }}</td><td>{{ T.date|dotted }}</td></tr>
+</table>
+<p class="note">〈토지단가 산출〉 (거래가격 {{ T.price|won }} − 건물가격 {{ c.of.bldg_value|won }}) ÷ {{ T.land_area|area }}㎡ ≒ {{ c.of.unit|won }}원/㎡<br>
+※ 건물가격 = 신축단가 {{ T.bldg_unit|won }} × 잔존내용연수 {{ T.bldg_remain }}/{{ T.bldg_life }} = {{ c.of.bldg_applied|won }}원/㎡ × {{ T.bldg_area|area }}㎡</p>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h5 class="ssub">3) 보정치 산정</h5>
+<div class="formula">그 밖의 요인 보정치 = 사례 기준 표준지 가액 ÷ 비교표준지의 기준시점 가액</div>
+<p class="ind">가) 사례 기준 표준지 가액</p>
+<table class="tbl s">
+  <tr><th>사례 토지단가<br>(원/㎡)</th><th>시점수정</th><th>지역요인</th><th>개별요인</th><th>산정단가<br>(원/㎡)</th></tr>
+  <tr><td>{{ c.of.unit|won }}</td><td>{{ f5(c.of.time) }}</td><td>{{ f2(OF.region_factor) }}</td><td>{{ f3(c.of.indiv) }}</td><td>{{ c.of.case_based|won }}</td></tr>
+</table>
+<p class="note">(ㄱ) 시점수정 : {{ d.std_time.region }} {{ d.std_time.zone }} 지가변동률 ({{ OF.time_periods[0][0][:10] }} ~ {{ R.base_date|replace('-', '.') }})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{% for p in OF.time_periods %}{{ p[0] }} : {{ p[1] }}%{% if not loop.last %}, {% endif %}{% endfor %}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{{ c.of.formula }} ≒ {{ f5(c.of.time) }}<br>
+(ㄴ) 지역요인 : 사례는 비교표준지와 인근지역에 소재하여 대등함 ({{ f2(OF.region_factor) }})</p>
+<p class="note">(ㄷ) 개별요인 (사례 → 비교표준지)</p>
+<table class="tbl s">
+  <colgroup><col style="width:20%"><col style="width:13%"><col></colgroup>
+  <tr><th>조건</th><th>격차율</th><th>비고</th></tr>
+  {% for f in OF.factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">비교표준지는 사례 대비 {{ f[2] }}.</td></tr>{% endfor %}
+  <tr class="total"><td>누계</td><td>{{ f3(c.of.indiv) }}</td><td></td></tr>
+</table>
+<p class="ind">나) 비교표준지의 기준시점 가액 : {{ S.price|won }} × {{ f5(c.std_time) }} ≒ {{ c.of.std_at_base|won }}원/㎡</p>
+<p class="ind">다) 그 밖의 요인 보정치</p>
+<table class="tbl s">
+  <tr><th>사례 기준 표준지 가액(원/㎡)</th><th>표준지 기준시점 가액(원/㎡)</th><th>산정 보정치</th><th>결정 보정치</th></tr>
+  <tr><td>{{ c.of.case_based|won }}</td><td>{{ c.of.std_at_base|won }}</td><td>{{ '%.3f'|format(c.of.ratio) }}</td><td><b>{{ f2(c.of.adopted) }}</b></td></tr>
+</table>
+<p class="note">※ 산정 보정치를 소수 둘째 자리 미만 절사하여 결정함.</p>
+<h4 class="sub">사. 공시지가기준법에 의한 토지단가</h4>
+<table class="tbl s">
+  <tr><th>공시지가<br>(원/㎡)</th><th>시점수정</th><th>지역요인</th><th>개별요인</th><th>그 밖의<br>요인</th><th>산정단가<br>(원/㎡)</th><th>결정단가<br>(원/㎡)</th></tr>
+  <tr><td>{{ S.price|won }}</td><td>{{ f5(c.std_time) }}</td><td>{{ f2(d.region_factor) }}</td><td>{{ f3(c.std_indiv) }}</td><td>{{ f2(c.of.adopted) }}</td><td>{{ c.land_raw|won }}</td><td><b>{{ c.land_unit|won }}</b></td></tr>
+</table>
+<p class="note">※ 산정단가를 {{ L.unit_round|won }}원 단위로 반올림하여 결정함.</p>
+{{ op_close(pg.n) }}
+
+{% if TC %}{% set T2 = TC.trade %}{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h3 class="sec">2. 거래사례비교법</h3>
+<h4 class="sub">가. 산출개요</h4>
+<div class="formula">토지단가 = 거래사례 토지단가 × 사정보정 × 시점수정 × 지역요인 × 개별요인</div>
+<h4 class="sub">나. 비교 거래사례</h4>
+<div class="src">[자료출처 : {{ T2.source }}]</div>
+<table class="tbl s">
+  <tr><th>기호</th><th>소재지</th><th>지목<br>이용상황</th><th>용도지역</th><th>토지면적<br>(㎡)</th><th>건물면적<br>(㎡)</th><th>거래가격(원)</th><th>거래시점</th></tr>
+  <tr><td>{{ T2.no }}</td><td>{{ T2.addr }}<br>{{ T2.jibun }}</td><td>{{ T2.category }}<br>{{ T2.use }}</td><td>{{ T2.zoning }}</td><td>{{ T2.land_area|area }}</td><td>{{ T2.bldg_area|area }}</td><td>{{ T2.price|won }}</td><td>{{ T2.date|dotted }}</td></tr>
+</table>
+<p class="note">〈토지단가 산출〉 (거래가격 {{ T2.price|won }} − 건물가격 {{ c.tc.bldg_value|won }}) ÷ {{ T2.land_area|area }}㎡ ≒ {{ c.tc.unit|won }}원/㎡<br>
+※ 건물가격 = 신축단가 {{ T2.bldg_unit|won }} × 잔존내용연수 {{ T2.bldg_remain }}/{{ T2.bldg_life }} = {{ c.tc.bldg_applied|won }}원/㎡ × {{ T2.bldg_area|area }}㎡</p>
+<p class="ind">(선정사유) 본건 인근에 소재하고 용도지역, 이용상황 등이 본건과 유사하며 기준시점에 근접한 정상적인 거래사례로 판단되어 선정함.</p>
+<h4 class="sub">다. 토지단가 산정</h4>
+<table class="tbl s">
+  <tr><th>사례 토지단가<br>(원/㎡)</th><th>사정보정</th><th>시점수정</th><th>지역요인</th><th>개별요인</th><th>산정단가<br>(원/㎡)</th><th>결정단가<br>(원/㎡)</th></tr>
+  <tr><td>{{ c.tc.unit|won }}</td><td>{{ f2(TC.situation) }}</td><td>{{ f5(c.tc.time) }}</td><td>{{ f2(TC.region_factor) }}</td><td>{{ f3(c.tc.indiv) }}</td><td>{{ c.tc.raw|won }}</td><td><b>{{ c.tc.unit_price|won }}</b></td></tr>
+</table>
+<p class="note">(ㄱ) 사정보정 : 정상적인 거래로 판단되어 보정하지 않음 ({{ f2(TC.situation) }})<br>
+(ㄴ) 시점수정 : {% for p in TC.time_periods %}{{ p[0] }} : {{ p[1] }}%{% if not loop.last %}, {% endif %}{% endfor %}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{{ c.tc.formula }} ≒ {{ f5(c.tc.time) }}<br>
+(ㄷ) 지역요인 : 사례는 본건과 인근지역에 소재하여 대등함 ({{ f2(TC.region_factor) }})</p>
+<p class="note">(ㄹ) 개별요인 (사례 → 본건)</p>
+<table class="tbl s">
+  <colgroup><col style="width:20%"><col style="width:13%"><col></colgroup>
+  <tr><th>조건</th><th>격차율</th><th>비고</th></tr>
+  {% for f in TC.factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">본건은 사례 대비 {{ f[2] }}.</td></tr>{% endfor %}
+  <tr class="total"><td>누계</td><td>{{ f3(c.tc.indiv) }}</td><td></td></tr>
+</table>
+{{ op_close(pg.n) }}
+{% endif %}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h3 class="sec">{{ 3 if TC else 2 }}. 합리성 검토 및 토지가액 결정</h3>
+<h4 class="sub">가. 각 방법에 의한 토지단가</h4>
+<table class="tbl">
+  <tr><th>공시지가기준법(원/㎡)</th>{% if TC %}<th>거래사례비교법(원/㎡)</th><th>비율</th>{% endif %}</tr>
+  <tr><td>{{ c.land_unit|won }}</td>{% if TC %}<td>{{ c.tc.unit_price|won }}</td><td>{{ '%.3f'|format(c.land_unit / c.tc.unit_price) }}</td>{% endif %}</tr>
+</table>
+<h4 class="sub">나. 합리성 검토</h4>
+<p class="ind">공시지가기준법에 의한 토지단가는 거래사례비교법에 의한 토지단가 및 인근지역의 가격수준과 비교할 때 유사한 수준으로서 그 합리성이 인정되는 것으로 판단됨.</p>
+<h4 class="sub">다. 토지가액의 결정</h4>
+<p class="ind">「감정평가에 관한 규칙」 제14조에 따라 주된 방법인 공시지가기준법에 의한 시산가액으로 토지가액을 결정함.</p>
+<table class="tbl">
+  <tr><th>일련번호</th><th>소재지</th><th>면적(㎡)</th><th>단가(원/㎡)</th><th>금액(원)</th></tr>
+  {% for r in c.land_rows %}<tr><td>{{ r.no }}</td><td>{{ L.dong }} {{ r.jibun }}</td><td>{{ r.area|area }}</td><td>{{ c.land_unit|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
+  <tr class="total"><td colspan="2">합 계</td><td>{{ c.land_area|area }}</td><td></td><td>{{ c.land_total|won }}</td></tr>
+</table>
+
+<h2 class="chap" style="margin-top:10mm">Ⅳ. 건물가액의 산출근거</h2>
+<h3 class="sec">1. 산출개요</h3>
+<p class="ind">「감정평가에 관한 규칙」 제15조에 따라 원가법을 적용하되, 감가수정은 내용연수를 기준으로 한 정액법으로 하였음.</p>
+<div class="formula">건물가액 = 재조달원가 × 잔존내용연수 / 경제적 내용연수</div>
+<h3 class="sec">2. 재조달원가</h3>
+<p class="ind">{{ BD.unit_source }}를 참고하여, {{ BD.std_unit_note }}</p>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h3 class="sec">3. 감가수정 및 건물가액</h3>
+<table class="tbl s">
+  <tr><th>층</th><th>용도</th><th>면적(㎡)</th><th>재조달원가<br>(원/㎡)</th><th>내용<br>연수</th><th>경과<br>연수</th><th>잔존<br>연수</th><th>적용단가<br>(원/㎡)</th><th>건물가액(원)</th></tr>
+  {% for r in c.bldg_rows %}<tr><td>{{ r.floor }}</td><td>{{ r.use }}</td><td>{{ r.area|area }}</td><td>{{ r.unit|won }}</td><td>{{ BD.life }}</td><td>{{ BD.elapsed }}</td><td>{{ r.remain }}</td><td>{{ r.applied|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
+  <tr class="total"><td colspan="2">합 계</td><td>{{ c.bldg_area|area }}</td><td colspan="5"></td><td>{{ c.bldg_total|won }}</td></tr>
+</table>
+<p class="note">※ 사용승인일 {{ BD.approval_date|replace('-', '.') }} 기준 경과연수 {{ BD.elapsed }}년, 적용단가는 천원 미만 절사함.</p>
+
+<h2 class="chap" style="margin-top:10mm">Ⅴ. 감정평가액의 결정</h2>
+<p class="ind">상기와 같이 산정한 토지가액과 건물가액을 합산하여 전체 가액을 산정하고{% if SH %}, 지분({{ SH[0] }}/{{ SH[1] }})을 적용하여{% endif %} 감정평가액을 아래와 같이 결정함.</p>
+<table class="tbl">
+  <tr><th>구분</th><th>면적(㎡)</th><th>전체 가액(원)</th>{% if SH %}<th>지분({{ SH[0] }}/{{ SH[1] }}) 가액(원)</th>{% endif %}</tr>
+  <tr><td>토지</td><td>{{ c.land_area|area }}</td><td>{{ c.land_total|won }}</td>{% if SH %}<td>{{ c.land_share|won }}</td>{% endif %}</tr>
+  <tr><td>건물</td><td>{{ c.bldg_area|area }}</td><td>{{ c.bldg_total|won }}</td>{% if SH %}<td>{{ c.bldg_share|won }}</td>{% endif %}</tr>
+  <tr><td>합계</td><td>-</td><td>{{ c.whole|won }}</td>{% if SH %}<td>{{ c.share_raw|won }}</td>{% endif %}</tr>
+  <tr class="total"><td colspan="{{ 3 if SH else 2 }}">감정평가액 (백만원 미만 절사)</td><td>{{ c.final|won }}</td></tr>
+</table>
+<p style="text-align:right;margin-top:4mm;font-weight:700">감정평가액 : {{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</p>
+{{ op_close(pg.n) }}
+
+{# ============================================================ 요항표 #}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title">(토지·건물) 감정평가요항표</div>
+  <div class="rule"><i></i><i></i></div>
+  <table class="tbl" style="margin-top:5mm;font-size:9.4pt">
+    <colgroup><col style="width:22%"><col></colgroup>
+    <tr><th>기 재 사 항</th><th>내 역</th></tr>
+    {% for k, v in d.summary_items %}<tr style="height:15mm"><th style="background:var(--soft-2);font-weight:700">{{ k }}</th><td class="l pre" style="line-height:1.7;padding:2mm 3mm">{{ v }}</td></tr>{% endfor %}
+  </table>
+</section>
+
+{# ============================================================ 명세표 #}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title">(부동산) 감정평가명세표</div>
+  <div class="rule"><i></i><i></i></div>
+  <div style="text-align:right;font-size:8.5pt">페이지: 1</div>
+  <table class="spec" style="height:215mm">
+    <colgroup><col style="width:8mm"><col style="width:19mm"><col style="width:14mm"><col style="width:16mm"><col style="width:30mm"><col style="width:17mm"><col style="width:17mm"><col style="width:24mm"><col></colgroup>
+    <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">소재지</th><th rowspan="2">지 번</th><th rowspan="2">지 목<br>용 도</th><th rowspan="2">용도지역<br>및<br>구 조</th><th colspan="2">면 적 (㎡)</th><th rowspan="2">감정평가액</th><th rowspan="2">비 고</th></tr>
+    <tr><th>공 부</th><th>사 정</th></tr>
+    {% for r in c.land_rows %}<tr><td style="padding-top:3mm">{{ r.no }}</td><td style="padding-top:3mm">{{ L.si_do }}<br>{{ L.si_gun_gu }}<br>{{ L.dong }}</td><td style="padding-top:3mm">{{ r.jibun }}</td><td style="padding-top:3mm">{{ r.category }}</td><td style="padding-top:3mm">{{ r.zoning }}</td><td class="r" style="padding-top:3mm">{{ r.area|area }}</td><td class="r" style="padding-top:3mm">{{ r.area|area }}</td><td class="r" style="padding-top:3mm">{{ r.value|won }}</td><td class="l" style="padding-top:3mm">@{{ c.land_unit|won }}</td></tr>{% endfor %}
+    <tr><td style="padding-top:5mm">가</td><td style="padding-top:5mm">동소<br><br>[도로명주소]<br>{{ L.road_short|join('<br>')|safe }}</td><td style="padding-top:5mm">{{ P1.jibun }}</td><td style="padding-top:5mm">{{ BD.use }}</td><td style="padding-top:5mm">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td><td></td><td></td><td></td><td></td></tr>
+    {% for r in c.bldg_rows %}<tr><td></td><td></td><td></td><td></td><td>{{ r.floor }}</td><td class="r">{{ r.area|area }}</td><td class="r">{{ r.area|area }}</td><td class="r">{{ r.value|won }}</td><td class="l" style="font-size:8pt">{{ r.unit|won }}×{{ r.remain }}/{{ BD.life }}</td></tr>{% endfor %}
+    <tr class="total"><td></td><td>소 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">{{ c.whole|won }}</td><td></td></tr>
+    {% if SH %}<tr class="total"><td></td><td>합 계</td><td></td><td></td><td colspan="3">지분 {{ SH[0] }}/{{ SH[1] }}</td><td class="r">₩{{ c.final|won }}.-</td><td class="l" style="font-size:8pt">백만원 미만 절사</td></tr>{% endif %}
+    <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
+  </table>
+</section>
+
+{# ============================================================ 위치도 #}
+{% for key, title in [('wide', '광 역 위 치 도'), ('detail', '상 세 위 치 도')] %}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title">{{ title }}</div>
+  <div class="rule"><i></i><i></i></div>
+  <table class="tbl" style="margin:4mm 0 3mm"><tr><th style="width:22%">소 재 지</th><td>{{ ADDR }}</td></tr></table>
+  {% set M = c.maps[key] %}
+  <div class="mapbox">{% if M %}<img src="{{ M.src }}">
+    <svg class="compass" viewBox="0 0 60 66" aria-hidden="true"><text x="30" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="#222">N</text>
+      <g transform="translate(30 40)"><polygon points="0,-23 5,-5 0,0" fill="#222"/><polygon points="0,-23 -5,-5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
+      <polygon points="0,23 -5,5 0,0" fill="#222"/><polygon points="0,23 5,5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
+      <polygon points="23,0 5,5 0,0" fill="#222"/><polygon points="23,0 5,-5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
+      <polygon points="-23,0 -5,-5 0,0" fill="#222"/><polygon points="-23,0 -5,5 0,0" fill="#fff" stroke="#222" stroke-width="1"/></g></svg>
+    {% if M.mx is defined %}<span class="pin{{ ' dot' if M.r <= 10 else '' }}" style="left:{{ '%.2f'|format(M.mx) }}%;top:{{ '%.2f'|format(M.my) }}%;width:{{ M.r * 2 }}mm;height:{{ M.r * 2 }}mm;margin:-{{ M.r }}mm 0 0 -{{ M.r }}mm"></span><span class="pinlabel" style="left:{{ '%.2f'|format(M.mx) }}%;top:{{ '%.2f'|format(M.my) }}%;margin:{{ '%.1f'|format(M.r * 0.55) }}mm 0 0 -{{ '%.1f'|format(M.r + 2) }}mm">본건</span>{% endif %}
+    {% else %}<div>[ {{ title|replace(' ', '') }} 이미지 ]</div>{% endif %}</div>
+  {% set LC = {'본건': '#e0201b', '평가사례': '#3d6b2b', '거래사례': '#8e3b6e'} %}
+  <div class="legend"><span>[ 범 례 ]</span>{% for k in ['본건', '평가사례', '거래사례'] %}<span style="color:{{ LC[k] }}">■ {{ k|replace('본건', '본 건') }}</span>{% endfor %}</div>
+</section>
+{% endfor %}
+
+{# ============================================================ 사진 #}
+{% for i in range(0, d.photos|length, 4) %}
+<section class="page">
+  <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
+  <div class="form-title" style="text-decoration:underline;text-underline-offset:6px">사 진 첨 부 용 지</div>
+  <div class="rule"><i></i><i></i></div>
+  <div class="grid4">
+    {% for p in d.photos[i:i+4] %}
+    <div class="g"><div class="gh">{{ p.caption }}</div><div class="frame">{% set src = img(p.file) %}{% if src %}<img src="{{ src }}">{% else %}<div>[ 사진 ★ ]</div>{% endif %}</div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+</body>
+</html>
