@@ -361,8 +361,9 @@
   <tr><th>구분</th><th>감정평가액(원)</th><th>비고</th></tr>
   <tr><td>토지</td><td>{{ (c.land_share if SH else c.land_total)|won }}</td><td>{% if SH %}지분 {{ SH[0] }}/{{ SH[1] }}{% else %}-{% endif %}</td></tr>
   <tr><td>건물</td><td>{{ (c.bldg_share if SH else c.bldg_total)|won }}</td><td>{% if SH %}지분 {{ SH[0] }}/{{ SH[1] }}{% else %}-{% endif %}</td></tr>
-  <tr><td>합계</td><td>{{ (c.share_raw if SH else c.whole)|won }}</td><td>-</td></tr>
-  <tr class="total"><td>감정평가액</td><td>{{ c.final|won }}</td><td>백만원 미만 절사</td></tr>
+  {% if c.final == (c.share_raw if SH else c.whole) %}<tr class="total"><td>합계</td><td>{{ c.final|won }}</td><td>-</td></tr>
+  {% else %}<tr><td>합계</td><td>{{ (c.share_raw if SH else c.whole)|won }}</td><td>-</td></tr>
+  <tr class="total"><td>감정평가액</td><td>{{ c.final|won }}</td><td>{{ '%d'|format(R.final_round) }}원 미만 절사</td></tr>{% endif %}
 </table>
 <p style="text-align:right;margin-top:4mm;font-weight:700">감정평가액 : {{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</p>
 {{ op_close(pg.n) }}
@@ -393,7 +394,7 @@
     <tr><td style="padding-top:5mm">가</td><td style="padding-top:5mm">동소<br><br>[도로명주소]<br>{{ L.road_short|join('<br>')|safe }}</td><td style="padding-top:5mm">{{ P1.jibun }}</td><td style="padding-top:5mm">{{ BD.use|nl2br }}</td><td style="padding-top:5mm">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td><td></td><td></td><td></td><td></td></tr>
     {% for r in c.bldg_rows %}<tr><td></td><td></td><td></td><td></td><td>{{ r.floor }}</td>{% if SH %}<td class="r" style="font-size:8pt">{{ r.area|area }}<br>×{{ SH[0] }}/{{ SH[1] }}</td><td class="r">{{ r.share_area }}</td><td class="r">{{ r.share_value|won }}</td>{% else %}<td class="r">{{ r.area|area }}</td><td class="r">{{ r.area|area }}</td><td class="r">{{ r.value|won }}</td>{% endif %}<td class="l" style="font-size:8pt">{{ r.unit|won }}×{{ r.remain }}/{{ BD.life }}</td></tr>{% endfor %}
     <tr class="total"><td></td><td>소 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">{{ (c.share_raw if SH else c.whole)|won }}</td><td></td></tr>
-    {% if SH %}<tr class="total"><td></td><td>합 계</td><td></td><td></td><td colspan="3">지분 {{ SH[0] }}/{{ SH[1] }}</td><td class="r">₩{{ c.final|won }}.-</td><td class="l" style="font-size:8pt">백만원 미만 절사</td></tr>{% endif %}
+    {% if SH %}<tr class="total"><td></td><td>합 계</td><td></td><td></td><td colspan="3">지분 {{ SH[0] }}/{{ SH[1] }}</td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>{% endif %}
     <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
   </table>
 </section>

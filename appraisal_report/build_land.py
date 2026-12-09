@@ -5,7 +5,7 @@
 
 토지: 공시지가기준법(그 밖의 요인 보정은 거래사례 기준) + 거래사례비교법으로 합리성 검토
 건물: 원가법(정액법)
-지분: report.share = [분자, 분모] 이면 전체가액 × 지분, 백만원 미만 절사(report.final_round)
+지분: report.share = [분자, 분모] 이면 전체가액 × 지분, 끝수 처리 없이 나오는 금액 그대로(필요하면 report.final_round)
 """
 import argparse
 import json
@@ -110,7 +110,7 @@ def compute(d):
     # 합계·지분
     c["whole"] = c["land_total"] + c["bldg_total"]
     sh = d["report"].get("share")
-    fr = d["report"].get("final_round", 1000000)
+    fr = d["report"].get("final_round", 1)   # 토지·건물은 절사하지 않음
     if sh:
         n, m = sh
         c["land_share"] = math.floor(c["land_total"] * n / m)   # 원 미만 절사
