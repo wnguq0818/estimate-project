@@ -94,7 +94,18 @@ def compute(d):
     c["bldg_rows"] = rows
     c["bldg_remain"] = remain
     c["bldg_area"] = round(sum(r["area"] for r in rows), 4)
-    c["bldg_total"] = math.floor(sum(r["value"] for r in rows) / 1000) * 1000
+    groups = []   # 적용단가가 같은 연속 층은 사정면적을 묶는다(온결 양식)
+    for r in rows:
+        if groups and groups[-1]["applied"] == r["applied"]:
+            groups[-1]["rows"].append(r)
+        else:
+            groups.append(dict(applied=r["applied"], rows=[r]))
+    for g in groups:
+        g["area"] = round(sum(r["area"] for r in g["rows"]), 4)
+        g["value"] = round(g["applied"] * g["area"])
+    c["bldg_groups"] = groups
+    c["bldg_sum"] = sum(r["value"] for r in rows)
+    c["bldg_total"] = math.floor(c["bldg_sum"] / 1000) * 1000
 
     # 합계·지분
     c["whole"] = c["land_total"] + c["bldg_total"]

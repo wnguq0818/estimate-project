@@ -290,32 +290,66 @@
 </table>
 {% if SH %}<p class="note">※ 본건 토지가액은 전체 토지가액에 지분({{ SH[0] }}/{{ SH[1] }})을 적용하여 결정함(원 미만 절사).</p>{% endif %}
 
-<h2 class="chap" style="margin-top:10mm">Ⅳ. 건물가액의 산출근거</h2>
-<h3 class="sec">1. 산출개요</h3>
-<p class="ind">「감정평가에 관한 규칙」 제15조에 따라 원가법을 적용하되, 감가수정은 내용연수를 기준으로 한 정액법으로 하였음.</p>
-<div class="formula">건물가액 = 재조달원가 × 잔존내용연수 / 경제적 내용연수</div>
-<h3 class="sec">2. 재조달원가</h3>
-<p class="ind">{{ BD.unit_source }}를 참고하여, {{ BD.std_unit_note }}</p>
 {{ op_close(pg.n) }}
 
 {% set pg.n = pg.n + 1 %}
 {{ op_open() }}
-<h3 class="sec">3. 감가수정 및 건물가액</h3>
+<h2 class="chap">Ⅳ. 건물가액의 산출근거</h2>
+<h3 class="sec">1. 산출개요</h3>
+<p class="ind">건물가액은 「감정평가에 관한 규칙」 제15조(건물의 감정평가)에 의거 구조·용재·시공의 정도 및 부대설비 등을 고려한 대상건물의 재조달원가에 감가수정을 하여 대상건물의 가액을 산정하는 원가법을 적용하였으며, 감가수정은 경제적 내용연수를 기준으로 하는 정액법을 기준으로 하였음.</p>
+<div class="formula">건물가액 = 재조달원가 × 잔존내용연수 / 경제적 내용연수</div>
+<h3 class="sec">2. 재조달원가의 산정</h3>
+{% if BD.cost_table %}<h4 class="sub">가. 건물신축단가표</h4>
+<p class="note" style="text-align:right">[출처 : {{ BD.cost_table_source }}]</p>
 <table class="tbl s">
-  <tr><th>층</th><th>용도</th><th>면적(㎡)</th><th>재조달원가<br>(원/㎡)</th><th>내용<br>연수</th><th>경과<br>연수</th><th>잔존<br>연수</th><th>적용단가<br>(원/㎡)</th><th>건물가액(원)</th></tr>
-  {% for r in c.bldg_rows %}<tr><td>{{ r.floor }}</td><td class="pre">{{ r.use }}</td><td>{{ r.area|area }}</td><td>{{ r.unit|won }}</td><td>{{ BD.life }}</td><td>{{ BD.elapsed }}</td><td>{{ r.remain }}</td><td>{{ r.applied|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
-  <tr class="total"><td colspan="2">합 계</td><td>{{ c.bldg_area|area }}</td><td colspan="5"></td><td>{{ c.bldg_total|won }}</td></tr>
+  <tr><th>분류기호</th><th>용도</th><th>구조</th><th>급수</th><th>표준단가<br>(원/㎡)</th><th>내용연수</th></tr>
+  {% for t in BD.cost_table %}<tr><td>{{ t.code }}</td><td>{{ t.use }}</td><td class="pre">{{ t.structure }}</td><td>{{ t.grade }}</td><td>{{ t.unit|won }}</td><td class="pre">{{ t.life }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% set k = 1 if BD.cost_table else 0 %}
+<h4 class="sub">{{ '가나다라마'[k] }}. 표준단가</h4>
+<table class="tbl s">
+  <tr><th>일련번호</th><th>해당층</th><th>면적(㎡)</th><th>공부상 용도</th><th>구조</th><th>표준단가<br>(원/㎡)</th></tr>
+  {% for r in c.bldg_rows %}<tr>{% if loop.first %}<td rowspan="{{ c.bldg_rows|length }}">가</td>{% endif %}<td>{{ r.floor }}</td><td>{{ r.area|area }}</td><td class="pre">{{ r.use }}</td><td>{{ BD.structure }}</td><td>{{ r.unit|won }}</td></tr>{% endfor %}
+</table>
+<h4 class="sub">{{ '가나다라마'[k+1] }}. 보정단가</h4>
+<p class="ind">{{ BD.adjust_note or '본건 건물에 설치된 기본적인 전기설비 등 부대설비 내역을 종합적으로 참작하여 부대설비 보정단가를 표준단가에 포함하여 산정하였음.' }}</p>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h4 class="sub">{{ '가나다라마'[k+2] }}. 재조달원가</h4>
+<table class="tbl s">
+  <tr><th>일련번호</th><th>해당층</th><th>면적(㎡)</th><th>공부상 용도</th><th>구조</th><th>재조달원가<br>(원/㎡)</th></tr>
+  {% for r in c.bldg_rows %}<tr>{% if loop.first %}<td rowspan="{{ c.bldg_rows|length }}">가</td>{% endif %}<td>{{ r.floor }}</td><td>{{ r.area|area }}</td><td class="pre">{{ r.use }}</td><td>{{ BD.structure }}</td><td>{{ r.unit|won }}</td></tr>{% endfor %}
+</table>
+<h3 class="sec">3. 감가수정</h3>
+<table class="tbl s">
+  <tr><th>일련번호</th><th>해당층</th><th>재조달원가<br>(원/㎡)</th><th>구조</th><th>내용<br>연수</th><th>경과<br>연수</th><th>잔존<br>연수</th><th>적용단가<br>(원/㎡)</th></tr>
+  {% for r in c.bldg_rows %}<tr>{% if loop.first %}<td rowspan="{{ c.bldg_rows|length }}">가</td>{% endif %}<td>{{ r.floor }}</td><td>{{ r.unit|won }}</td><td>{{ BD.structure }}</td><td>{{ BD.life }}</td><td>{{ BD.elapsed }}</td><td>{{ r.remain }}</td><td>{{ r.applied|won }}</td></tr>{% endfor %}
 </table>
 <p class="note">※ 사용승인일 {{ BD.approval_date|replace('-', '.') }} 기준 경과연수 {{ BD.elapsed }}년, 적용단가는 천원 미만 절사함.</p>
+<h3 class="sec">4. 건물가액 산출</h3>
+<table class="tbl s">
+  <tr><th>일련번호</th><th>해당층</th><th>공부면적<br>(㎡)</th><th>사정면적<br>(㎡)</th><th>적용단가<br>(원/㎡)</th><th>금액(원)</th><th>비고</th></tr>
+  {% for g in c.bldg_groups %}{% set gi = loop.first %}{% for r in g.rows %}<tr>{% if gi and loop.first %}<td rowspan="{{ c.bldg_rows|length }}">가</td>{% endif %}<td>{{ r.floor }}</td><td>{{ r.area|area }}</td>{% if loop.first %}<td rowspan="{{ g.rows|length }}">{{ g.area|area }}</td><td rowspan="{{ g.rows|length }}">{{ g.applied|won }}</td><td rowspan="{{ g.rows|length }}">{{ g.value|won }}</td><td rowspan="{{ g.rows|length }}">-</td>{% endif %}</tr>{% endfor %}{% endfor %}
+  <tr class="total"><td colspan="2">합 계</td><td>{{ c.bldg_area|area }}</td><td>{{ c.bldg_area|area }}</td><td>-</td><td>{{ c.bldg_total|won }}</td><td>-</td></tr>
+  {% if SH %}<tr class="total"><td colspan="2">지분({{ SH[0] }}/{{ SH[1] }})</td><td>{{ c.bldg_area|area }}</td><td>{{ c.bldg_area|area }}×{{ SH[0] }}/{{ SH[1] }}</td><td>-</td><td>{{ c.bldg_share|won }}</td><td>-</td></tr>{% endif %}
+</table>
+{% if SH %}<p class="note">※ 본건 건물가액은 전체 건물가액에 지분({{ SH[0] }}/{{ SH[1] }})을 적용하여 결정함(원 미만 절사).</p>{% endif %}
+{% if c.bldg_total != c.bldg_sum %}<p class="note">※ 건물가액 합계는 천원 미만 절사함.</p>{% endif %}
 
-<h2 class="chap" style="margin-top:10mm">Ⅴ. 감정평가액의 결정</h2>
-<p class="ind">상기와 같이 산정한 토지가액과 건물가액을 합산하여 전체 가액을 산정하고{% if SH %}, 지분({{ SH[0] }}/{{ SH[1] }})을 적용하여{% endif %} 감정평가액을 아래와 같이 결정함.</p>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h2 class="chap">Ⅴ. 감정평가액의 결정</h2>
+<p class="ind">본건은 {{ R.purpose }} 목적으로서 수요성, 환가성, 공시지가와 인근지역의 현지조사 가격수준, 토지 및 건물의 특성 등을 종합적으로 고려하여 공시지가기준법 등에 의한 시산가액을 감정평가액으로 결정하였음.</p>
 <table class="tbl">
-  <tr><th>구분</th><th>면적(㎡)</th><th>전체 가액(원)</th>{% if SH %}<th>지분({{ SH[0] }}/{{ SH[1] }}) 가액(원)</th>{% endif %}</tr>
-  <tr><td>토지</td><td>{{ c.land_area|area }}</td><td>{{ c.land_total|won }}</td>{% if SH %}<td>{{ c.land_share|won }}</td>{% endif %}</tr>
-  <tr><td>건물</td><td>{{ c.bldg_area|area }}</td><td>{{ c.bldg_total|won }}</td>{% if SH %}<td>{{ c.bldg_share|won }}</td>{% endif %}</tr>
-  <tr><td>합계</td><td>-</td><td>{{ c.whole|won }}</td>{% if SH %}<td>{{ c.share_raw|won }}</td>{% endif %}</tr>
-  <tr class="total"><td colspan="{{ 3 if SH else 2 }}">감정평가액 (백만원 미만 절사)</td><td>{{ c.final|won }}</td></tr>
+  <tr><th>구분</th><th>감정평가액(원)</th><th>비고</th></tr>
+  <tr><td>토지</td><td>{{ (c.land_share if SH else c.land_total)|won }}</td><td>{% if SH %}지분 {{ SH[0] }}/{{ SH[1] }}{% else %}-{% endif %}</td></tr>
+  <tr><td>건물</td><td>{{ (c.bldg_share if SH else c.bldg_total)|won }}</td><td>{% if SH %}지분 {{ SH[0] }}/{{ SH[1] }}{% else %}-{% endif %}</td></tr>
+  <tr><td>합계</td><td>{{ (c.share_raw if SH else c.whole)|won }}</td><td>-</td></tr>
+  <tr class="total"><td>감정평가액</td><td>{{ c.final|won }}</td><td>백만원 미만 절사</td></tr>
 </table>
 <p style="text-align:right;margin-top:4mm;font-weight:700">감정평가액 : {{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</p>
 {{ op_close(pg.n) }}
