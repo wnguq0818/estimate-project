@@ -123,6 +123,9 @@ def compute(d):
         for r in c["bldg_rows"]:
             r["share_area"] = sa(r["area"])
             r["share_value"] = math.floor(r["value"] * n / m)
+        c["bldg_share"] = sum(r["share_value"] for r in c["bldg_rows"])   # 층별 지분액 합
+        c["share_raw"] = c["land_share"] + c["bldg_share"]
+        c["final"] = math.floor(c["share_raw"] / fr) * fr
         c["land_share_area"] = sa(c["land_area"])
         c["bldg_share_area"] = sa(c["bldg_area"])
         c["final"] = math.floor(c["share_raw"] / fr) * fr
