@@ -282,7 +282,7 @@ table { border-collapse: collapse; width: 100%; }
 {{ op_open() }}
 <h2 class="chap">Ⅱ. 대상 부동산의 개황</h2>
 <h3 class="sec">1. 전체 단지 개요</h3>
-<div class="src">[자료출처 : 집합건축물대장 총괄표제부]</div>
+<div class="src">[자료출처 : {{ d.complex_source or "집합건축물대장 총괄표제부" }}]</div>
 <table class="tbl">
   <colgroup><col style="width:22%"><col style="width:31%"><col style="width:22%"><col></colgroup>
   <tr><th>소재지</th><td colspan="3">{{ CX.jibun_address }}<br>[도로명주소] {{ CX.road_address }}</td></tr>
