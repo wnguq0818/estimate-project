@@ -69,12 +69,12 @@
   </table>
   <table class="form" style="margin-top:-1.5px">
     <colgroup><col style="width:9mm"><col style="width:20mm"><col style="width:24mm"><col style="width:20mm"><col style="width:24mm"><col style="width:24mm"><col></colgroup>
-    <tr><td rowspan="{{ 4 + ([1, 5 - (c.land_rows|length + (c.bldg_rows|length if SH else 1))]|max) + (c.land_rows|length + (c.bldg_rows|length if SH else 1)) }}" class="vert">평가내용</td><th colspan="2">공부(<span class="hj">公簿</span>)(의뢰)</th><th colspan="2">사 정</th><th colspan="2">감 정 평 가 액</th></tr>
+    <tr><td rowspan="{{ 4 + ([1, 5 - (c.land_rows|length + 1)]|max) + (c.land_rows|length + 1) }}" class="vert">평가내용</td><th colspan="2">공부(<span class="hj">公簿</span>)(의뢰)</th><th colspan="2">사 정</th><th colspan="2">감 정 평 가 액</th></tr>
     <tr><th>종 류</th><th>면적 또는 수량(㎡)</th><th>종 류</th><th>면적 또는 수량(㎡)</th><th>단 가</th><th>금 액</th></tr>
 {% if SH %}
     {% for r in c.land_rows %}<tr style="height:10mm"><td>토지</td><td style="text-align:right">{{ r.area|area }}×{{ SH[0] }}/{{ SH[1] }}</td><td>토지</td><td style="text-align:right">{{ r.share_area }}</td><td style="text-align:right">{{ c.land_unit|won }}</td><td style="text-align:right">{{ r.share_value|won }}</td></tr>{% endfor %}
-    {% for r in c.bldg_rows %}<tr style="height:10mm"><td>건물<br><span style="font-size:8pt">({{ r.floor }})</span></td><td style="text-align:right">{{ r.area|area }}×{{ SH[0] }}/{{ SH[1] }}</td><td>건물<br><span style="font-size:8pt">({{ r.floor }})</span></td><td style="text-align:right">{{ r.share_area }}</td><td style="text-align:right">{{ r.applied|won }}</td><td style="text-align:right">{{ r.share_value|won }}</td></tr>{% endfor %}
-    {% set used = c.land_rows|length + c.bldg_rows|length %}
+    <tr style="height:10mm"><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}×{{ SH[0] }}/{{ SH[1] }}</td><td>건물</td><td style="text-align:right">{{ c.bldg_share_area }}</td><td>-</td><td style="text-align:right">{{ c.bldg_share|won }}</td></tr>
+    {% set used = c.land_rows|length + 1 %}
 {% else %}
     {% for r in c.land_rows %}<tr style="height:11mm"><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td style="text-align:right">{{ c.land_unit|won }}</td><td style="text-align:right">{{ r.value|won }}</td></tr>{% endfor %}
     <tr style="height:11mm"><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>-</td><td style="text-align:right">{{ c.bldg_total|won }}</td></tr>
