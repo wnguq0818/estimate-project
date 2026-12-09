@@ -373,16 +373,25 @@
 {% endfor %}
 
 {# ============================================================ 사진 #}
-{% for i in range(0, d.photos|length, 4) %}
+{% set PP = d.photos_per_page or 4 %}
+{% for i in range(0, d.photos|length, PP) %}
 <section class="page">
   <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
   <div class="form-title" style="text-decoration:underline;text-underline-offset:6px">사 진 첨 부 용 지</div>
   <div class="rule"><i></i><i></i></div>
+  {% if PP == 4 %}
   <div class="grid4">
     {% for p in d.photos[i:i+4] %}
     <div class="g"><div class="gh">{{ p.caption }}</div><div class="frame">{% set src = img(p.file) %}{% if src %}<img src="{{ src }}">{% else %}<div>[ 사진 ★ ]</div>{% endif %}</div></div>
     {% endfor %}
   </div>
+  {% else %}
+  <div class="photos">
+    {% for p in d.photos[i:i+2] %}
+    <div class="photo"><div class="frame">{% set src = img(p.file) %}{% if src %}<img src="{{ src }}">{% else %}<div>[ 사진 ★ ]</div>{% endif %}</div><div class="cap">{{ p.caption }}</div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
 </section>
 {% endfor %}
 
