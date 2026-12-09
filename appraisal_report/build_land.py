@@ -102,9 +102,9 @@ def compute(d):
     fr = d["report"].get("final_round", 1000000)
     if sh:
         n, m = sh
-        c["land_share"] = c["land_total"] * n / m
-        c["bldg_share"] = c["bldg_total"] * n / m
-        c["share_raw"] = c["whole"] * n / m
+        c["land_share"] = math.floor(c["land_total"] * n / m)   # 원 미만 절사
+        c["bldg_share"] = math.floor(c["bldg_total"] * n / m)
+        c["share_raw"] = c["land_share"] + c["bldg_share"]
         c["final"] = math.floor(c["share_raw"] / fr) * fr
     else:
         c["final"] = math.floor(c["whole"] / fr) * fr

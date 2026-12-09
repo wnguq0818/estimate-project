@@ -286,7 +286,9 @@
   <tr><th>일련번호</th><th>소재지</th><th>면적(㎡)</th><th>단가(원/㎡)</th><th>금액(원)</th></tr>
   {% for r in c.land_rows %}<tr><td>{{ r.no }}</td><td>{{ L.dong }} {{ r.jibun }}</td><td>{{ r.area|area }}</td><td>{{ c.land_unit|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">합 계</td><td>{{ c.land_area|area }}</td><td></td><td>{{ c.land_total|won }}</td></tr>
+  {% if SH %}<tr class="total"><td colspan="2">지분({{ SH[0] }}/{{ SH[1] }})</td><td>{{ c.land_area|area }}×{{ SH[0] }}/{{ SH[1] }}</td><td>{{ c.land_unit|won }}</td><td>{{ c.land_share|won }}</td></tr>{% endif %}
 </table>
+{% if SH %}<p class="note">※ 본건 토지가액은 전체 토지가액에 지분({{ SH[0] }}/{{ SH[1] }})을 적용하여 결정함(원 미만 절사).</p>{% endif %}
 
 <h2 class="chap" style="margin-top:10mm">Ⅳ. 건물가액의 산출근거</h2>
 <h3 class="sec">1. 산출개요</h3>
