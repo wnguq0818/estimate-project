@@ -147,7 +147,7 @@
 <h3 class="sec">2. 대상건물</h3>
 <table class="tbl s">
   <tr><th>일련<br>번호</th><th>소재지</th><th>구조 및 층수</th><th>층</th><th>공부상 용도</th><th>면적(㎡)</th><th>사용승인일</th></tr>
-  {% for f in BD.floors %}<tr>{% if loop.first %}<td rowspan="{{ BD.floors|length }}">가</td><td rowspan="{{ BD.floors|length }}">{{ L.si_gun_gu }} {{ L.dong }}<br>{{ P1.jibun }}</td><td rowspan="{{ BD.floors|length }}">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td>{% endif %}<td>{{ f.floor }}</td><td>{{ f.use }}</td><td>{{ f.area|area }}</td>{% if loop.first %}<td rowspan="{{ BD.floors|length }}">{{ BD.approval_date|replace('-', '.') }}</td>{% endif %}</tr>{% endfor %}
+  {% for f in BD.floors %}<tr>{% if loop.first %}<td rowspan="{{ BD.floors|length }}">가</td><td rowspan="{{ BD.floors|length }}">{{ L.si_gun_gu }} {{ L.dong }}<br>{{ P1.jibun }}</td><td rowspan="{{ BD.floors|length }}">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td>{% endif %}<td>{{ f.floor }}</td><td class="pre">{{ f.use }}</td><td>{{ f.area|area }}</td>{% if loop.first %}<td rowspan="{{ BD.floors|length }}">{{ BD.approval_date|replace('-', '.') }}</td>{% endif %}</tr>{% endfor %}
   <tr class="total"><td colspan="5">합 계</td><td>{{ c.bldg_area|area }}</td><td></td></tr>
 </table>
 {{ op_close(pg.n) }}
@@ -303,7 +303,7 @@
 <h3 class="sec">3. 감가수정 및 건물가액</h3>
 <table class="tbl s">
   <tr><th>층</th><th>용도</th><th>면적(㎡)</th><th>재조달원가<br>(원/㎡)</th><th>내용<br>연수</th><th>경과<br>연수</th><th>잔존<br>연수</th><th>적용단가<br>(원/㎡)</th><th>건물가액(원)</th></tr>
-  {% for r in c.bldg_rows %}<tr><td>{{ r.floor }}</td><td>{{ r.use }}</td><td>{{ r.area|area }}</td><td>{{ r.unit|won }}</td><td>{{ BD.life }}</td><td>{{ BD.elapsed }}</td><td>{{ r.remain }}</td><td>{{ r.applied|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
+  {% for r in c.bldg_rows %}<tr><td>{{ r.floor }}</td><td class="pre">{{ r.use }}</td><td>{{ r.area|area }}</td><td>{{ r.unit|won }}</td><td>{{ BD.life }}</td><td>{{ BD.elapsed }}</td><td>{{ r.remain }}</td><td>{{ r.applied|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">합 계</td><td>{{ c.bldg_area|area }}</td><td colspan="5"></td><td>{{ c.bldg_total|won }}</td></tr>
 </table>
 <p class="note">※ 사용승인일 {{ BD.approval_date|replace('-', '.') }} 기준 경과연수 {{ BD.elapsed }}년, 적용단가는 천원 미만 절사함.</p>
@@ -343,7 +343,7 @@
     <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">소재지</th><th rowspan="2">지 번</th><th rowspan="2">지 목<br>용 도</th><th rowspan="2">용도지역<br>및<br>구 조</th><th colspan="2">면 적 (㎡)</th><th rowspan="2">감정평가액</th><th rowspan="2">비 고</th></tr>
     <tr><th>공 부</th><th>사 정</th></tr>
     {% for r in c.land_rows %}<tr><td style="padding-top:3mm">{{ r.no }}</td><td style="padding-top:3mm">{{ L.si_do }}<br>{{ L.si_gun_gu }}<br>{{ L.dong }}</td><td style="padding-top:3mm">{{ r.jibun }}</td><td style="padding-top:3mm">{{ r.category }}</td><td style="padding-top:3mm">{{ r.zoning }}</td><td class="r" style="padding-top:3mm">{{ r.area|area }}</td><td class="r" style="padding-top:3mm">{{ r.area|area }}</td><td class="r" style="padding-top:3mm">{{ r.value|won }}</td><td class="l" style="padding-top:3mm">@{{ c.land_unit|won }}</td></tr>{% endfor %}
-    <tr><td style="padding-top:5mm">가</td><td style="padding-top:5mm">동소<br><br>[도로명주소]<br>{{ L.road_short|join('<br>')|safe }}</td><td style="padding-top:5mm">{{ P1.jibun }}</td><td style="padding-top:5mm">{{ BD.use }}</td><td style="padding-top:5mm">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td style="padding-top:5mm">가</td><td style="padding-top:5mm">동소<br><br>[도로명주소]<br>{{ L.road_short|join('<br>')|safe }}</td><td style="padding-top:5mm">{{ P1.jibun }}</td><td style="padding-top:5mm">{{ BD.use|nl2br }}</td><td style="padding-top:5mm">{{ BD.structure }}<br>{{ BD.roof }}<br>{{ BD.floors_text }}</td><td></td><td></td><td></td><td></td></tr>
     {% for r in c.bldg_rows %}<tr><td></td><td></td><td></td><td></td><td>{{ r.floor }}</td><td class="r">{{ r.area|area }}</td><td class="r">{{ r.area|area }}</td><td class="r">{{ r.value|won }}</td><td class="l" style="font-size:8pt">{{ r.unit|won }}×{{ r.remain }}/{{ BD.life }}</td></tr>{% endfor %}
     <tr class="total"><td></td><td>소 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">{{ c.whole|won }}</td><td></td></tr>
     {% if SH %}<tr class="total"><td></td><td>합 계</td><td></td><td></td><td colspan="3">지분 {{ SH[0] }}/{{ SH[1] }}</td><td class="r">₩{{ c.final|won }}.-</td><td class="l" style="font-size:8pt">백만원 미만 절사</td></tr>{% endif %}
