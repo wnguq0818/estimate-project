@@ -116,18 +116,21 @@ def compute(d):
         c["land_share"] = math.floor(c["land_total"] * n / m)   # 원 미만 절사
         c["bldg_share"] = math.floor(c["bldg_total"] * n / m)
         c["share_raw"] = c["land_share"] + c["bldg_share"]
-        # 명세표·감정평가표: 공부란에 산식, 사정란에 지분 면적(소수 둘째 자리 반올림)
-        sa = lambda a: f"{round(a * n / m + 1e-9, 2):,.2f}"
+        # 지분평가: 공부란에 "면적×지분" 산식, 사정란에 지분 면적(소수 둘째 자리 반올림),
+        # 금액은 단가 × 사정면적(원 미만 절사)을 더한다. 지분 전 전체 금액은 쓰지 않는다.
+        q = lambda a: round(a * n / m + 1e-9, 2)
         for r in c["land_rows"]:
-            r["share_area"] = sa(r["area"])
+            r["share_area_num"] = q(r["area"]); r["share_area"] = f"{r['share_area_num']:,.2f}"
+            r["share_value"] = math.floor(c["land_unit"] * r["share_area_num"] + 1e-6)
         for r in c["bldg_rows"]:
-            r["share_area"] = sa(r["area"])
-            r["share_value"] = math.floor(r["value"] * n / m)
-        c["bldg_share"] = sum(r["share_value"] for r in c["bldg_rows"])   # 층별 지분액 합
+            r["share_area_num"] = q(r["area"]); r["share_area"] = f"{r['share_area_num']:,.2f}"
+            r["share_value"] = math.floor(r["applied"] * r["share_area_num"] + 1e-6)
+        c["land_share"] = sum(r["share_value"] for r in c["land_rows"])
+        c["bldg_share"] = sum(r["share_value"] for r in c["bldg_rows"])
         c["share_raw"] = c["land_share"] + c["bldg_share"]
         c["final"] = math.floor(c["share_raw"] / fr) * fr
-        c["land_share_area"] = sa(c["land_area"])
-        c["bldg_share_area"] = sa(c["bldg_area"])
+        c["land_share_area"] = f"{round(sum(r['share_area_num'] for r in c['land_rows']), 2):,.2f}"
+        c["bldg_share_area"] = f"{round(sum(r['share_area_num'] for r in c['bldg_rows']), 2):,.2f}"
         c["final"] = math.floor(c["share_raw"] / fr) * fr
     else:
         c["final"] = math.floor(c["whole"] / fr) * fr
