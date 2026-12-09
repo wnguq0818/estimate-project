@@ -46,10 +46,16 @@ table.f { width: 100%; border-collapse: collapse; border-top: 2px solid #16443a;
 table.recv { width: 100%; border-collapse: collapse; border-bottom: 2px solid #16443a; }
 .recv th, .recv td { border: 1px solid #b9c5c0; border-top: 0; padding: 2mm 3mm; text-align: center; }
 .recv th { background: #e7eeeb; width: 22mm; }
+.compact .f th, .compact .f td { padding: 1mm 3mm; }
+.compact .f td.opts { line-height: 1.55; }
+.compact .agree { padding: 2mm 6mm 2.5mm; }
+.compact .owner { padding: 2mm 6mm 2mm; }
+.compact .office { padding: 1.8mm 4mm; }
+.compact h1 { margin-top: 1.5mm; }
 </style>
 </head>
 <body>
-<section class="page">
+<section class="page{% if (Q.note or "")|length > 200 %} compact{% endif %}">
   <div class="frame"></div><div class="band"></div>
   <div class="inner">
     <div class="top"><span>{{ R.number }}</span><b>{{ O.name }}</b></div>
@@ -72,7 +78,7 @@ table.recv { width: 100%; border-collapse: collapse; border-bottom: 2px solid #1
           <span class="opt{{ ' on' if Q.purpose_other }}">{{ box(Q.purpose_other) }}기타({{ Q.purpose_other or ' ' * 30 }})</span></td></tr>
       <tr><th>감정평가서 제출처</th><td class="v">{{ R.submit_to }}</td></tr>
       <tr><th>감정평가 기준시점</th><td class="v">{{ Q.base_date_text or (R.base_date|long_date) }}</td></tr>
-      <tr><th>기타참고사항<br><span style="font-weight:400;font-size:8.5pt">(기준가치, 감정평가조건 등)</span></th><td>{{ Q.note or '' }}</td></tr>
+      <tr><th>기타참고사항<br><span style="font-weight:400;font-size:8.5pt">(기준가치, 감정평가조건 등)</span></th><td style="white-space:pre-line;text-align:left;{% if (Q.note or "")|length > 200 %}font-size:7.8pt;line-height:1.38;padding-top:.8mm;padding-bottom:.8mm{% endif %}">{{ Q.note or '' }}</td></tr>
     </table>
 
     <div class="agree">

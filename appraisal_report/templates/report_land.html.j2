@@ -71,10 +71,10 @@
     <colgroup><col style="width:9mm"><col style="width:20mm"><col style="width:24mm"><col style="width:20mm"><col style="width:24mm"><col style="width:24mm"><col></colgroup>
     <tr><td rowspan="9" class="vert">평가내용</td><th colspan="2">공부(<span class="hj">公簿</span>)(의뢰)</th><th colspan="2">사 정</th><th colspan="2">감 정 평 가 액</th></tr>
     <tr><th>종 류</th><th>면적 또는 수량(㎡)</th><th>종 류</th><th>면적 또는 수량(㎡)</th><th>단 가</th><th>금 액</th></tr>
-    {% for r in c.land_rows %}<tr style="height:11mm"><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td style="text-align:right">{{ c.land_unit|won }}</td><td style="text-align:right">{{ r.value|won }}</td></tr>{% endfor %}
-    <tr style="height:11mm"><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>-</td><td style="text-align:right">{{ c.bldg_total|won }}</td></tr>
-    <tr style="height:11mm"><td colspan="4">소 계 (전체)</td><td></td><td style="text-align:right">{{ c.whole|won }}</td></tr>
-    {% if SH %}<tr style="height:11mm"><td colspan="4">지분 {{ SH[0] }}/{{ SH[1] }}</td><td></td><td style="text-align:right">{{ c.final|won }}</td></tr>{% endif %}
+    {% for r in c.land_rows %}<tr style="height:11mm"><td>토지</td><td style="text-align:right">{{ r.area|area }}</td><td>토지</td><td style="text-align:right">{% if SH %}{{ r.area|area }}×{{ SH[0] }}/{{ SH[1] }}{% else %}{{ r.area|area }}{% endif %}</td><td style="text-align:right">{{ c.land_unit|won }}</td><td style="text-align:right">{{ (c.land_share if SH else r.value)|won }}</td></tr>{% endfor %}
+    <tr style="height:11mm"><td>건물</td><td style="text-align:right">{{ c.bldg_area|area }}</td><td>건물</td><td style="text-align:right">{% if SH %}{{ c.bldg_area|area }}×{{ SH[0] }}/{{ SH[1] }}{% else %}{{ c.bldg_area|area }}{% endif %}</td><td>-</td><td style="text-align:right">{{ (c.bldg_share if SH else c.bldg_total)|won }}</td></tr>
+    <tr style="height:11mm"><td colspan="4">소 계</td><td></td><td style="text-align:right">{{ (c.share_raw if SH else c.whole)|won }}</td></tr>
+    <tr style="height:11mm"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
     <tr style="height:11mm"><td></td><td colspan="4"><span class="ihy">이하여백</span></td><td></td></tr>
     <tr style="height:11mm"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
     <tr class="total"><th>합 계</th><td></td><td></td><td></td><td></td><td class="amount" style="text-align:right !important;font-size:10.5pt !important">₩{{ c.final|won }}.-</td></tr>
@@ -136,7 +136,11 @@
 <h3 class="sec">7. 그 밖의 사항</h3>
 {% for t in d.opinion.other %}<p class="ind">{{ '가나다라마바사'[loop.index0] }}. {{ t }}</p>{% endfor %}
 
-<h2 class="chap" style="margin-top:10mm">Ⅱ. 대상물건의 개요</h2>
+{{ op_close(pg.n) }}
+
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<h2 class="chap">Ⅱ. 대상물건의 개요</h2>
 <h3 class="sec">1. 대상토지</h3>
 <table class="tbl s">
   <tr><th>일련<br>번호</th><th>소재지</th><th>지목</th><th>면적(㎡)</th><th>용도지역<br>이용상황</th><th>도로교통</th><th>형상<br>지세</th><th>개별공시지가<br>(원/㎡)</th></tr>
