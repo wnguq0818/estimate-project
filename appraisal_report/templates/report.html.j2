@@ -548,7 +548,7 @@ table { border-collapse: collapse; width: 100%; }
   <table class="tbl" style="margin-top:6mm;font-size:9.6pt">
     <colgroup><col style="width:24%"><col></colgroup>
     <tr><th>기 재 사 항</th><th>내 역</th></tr>
-    {% for k, v in d.summary_items %}<tr style="height:{{ 19 if d.summary_items|length <= 9 else 13 }}mm"><th class="pre" style="background:var(--soft-2);font-weight:700">{{ k }}</th><td class="l pre" style="line-height:1.75;padding:2.5mm 3mm">{{ v }}</td></tr>{% endfor %}
+    {% for k, v in d.summary_items %}<tr style="height:{{ 19 if d.summary_items|length <= 9 else 13 }}mm"><th class="pre" style="background:var(--soft-2);font-weight:700">{{ k|nl2br }}</th><td class="l pre" style="line-height:1.75;padding:2.5mm 3mm">{{ v }}</td></tr>{% endfor %}
   </table>
 </section>
 
