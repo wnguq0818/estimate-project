@@ -15,7 +15,7 @@
       "vat_rate": 10,
       "prepaid": 0,                          # 기납부 착수금
       "bank": "카카오뱅크 3333-05-6170233",
-      "holder": "",                          # 예금주(선택)
+      "holder": "",                          # 예금주(비우면 이민수)
       "jikin": "private/seals/직인.png"       # 직인 이미지(선택)
     }
 """
@@ -68,6 +68,7 @@ def main(data_path: Path):
     rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
     base = HERE
     inv = d["invoice"]
+    inv["holder"] = inv.get("holder") or "이민수"   # 예금주 기본값
     for m in travel.resolve_expenses(inv.get("expenses", []), inv.get("travel_address") or rpt.get("title", "")):
         print("여비:", m)
     c = {"inv": compute_invoice(inv)}
