@@ -19,6 +19,8 @@ from jinja2 import Environment, FileSystemLoader
 import build as B
 
 HERE = Path(__file__).resolve().parent
+NO_SEAL = bool(__import__("os").environ.get("NO_SEAL"))
+SUFFIX = "_도장없음" if NO_SEAL else ""
 
 
 def time_factor(periods):
@@ -140,6 +142,8 @@ def compute(d):
 
 def build(data_path: Path, html_only=False):
     d = json.loads(data_path.read_text(encoding="utf-8"))
+    if NO_SEAL:   # 도장 없는 본: 감정평가표 서명·도장 이미지를 빼고 파일명에 "_도장없음"
+        d.setdefault("office", {}).update(signature_image="", seal_image="")
     rpt = d["report"]
     y, m, dd = rpt["received_date"].split("-")
     rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
@@ -160,7 +164,7 @@ def build(data_path: Path, html_only=False):
     html = env.get_template("report_land.html.j2").render(d=d, c=c, css=css)
     out_dir = HERE / "output"
     out_dir.mkdir(exist_ok=True)
-    html_path = out_dir / f"{rpt['number']}.html"
+    html_path = out_dir / f"{rpt['number']}{SUFFIX}.html"
     html_path.write_text(html, encoding="utf-8")
     print(f"HTML: {html_path}")
     of = c["of"]
@@ -172,7 +176,7 @@ def build(data_path: Path, html_only=False):
         print(f"거래사례비교법 {B.won(c['tc']['raw'])} → {B.won(c['tc']['unit_price'])}")
     print(f"감정평가액: {B.won(c['final'])}원 ({c['final_korean']}원정)")
     if not html_only:
-        pdf_path = out_dir / f"{rpt['number']}.pdf"
+        pdf_path = out_dir / f"{rpt['number']}{SUFFIX}.pdf"
         subprocess.run(["node", str(HERE / "to_pdf.js"), str(html_path), str(pdf_path)], check=True)
         print(f"PDF : {pdf_path}")
 
