@@ -75,7 +75,7 @@ table { width: 100%; border-collapse: collapse; font-size: 10pt; }
     </table>
     <div class="memo">※ 수수료 입금 시 입금자 명의를 의뢰인({{ R.client }})로 하여 주시기 바랍니다.</div>
 
-    <div class="bank"><span class="k">입금계좌</span><span class="v">{{ I.bank }}</span>{% if I.holder %}<span style="color:#444">예금주 {{ I.holder }}</span>{% endif %}</div>
+    <div class="bank"><span class="k">입금계좌</span><span class="v">{{ I.bank }}{% if I.holder %} {{ I.holder }}{% endif %}</span></div>
 
     <div class="date">{{ I.date|long_date_plain }}</div>
     <div class="sig">
