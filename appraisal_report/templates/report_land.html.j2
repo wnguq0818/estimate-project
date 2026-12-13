@@ -11,7 +11,7 @@
 </head>
 <body>
 {% set P1 = d.land.parcels[0] %}
-{% set ADDR = L.si_do ~ ' ' ~ L.si_gun_gu ~ ' ' ~ L.dong ~ ' ' ~ P1.jibun %}
+{% set ADDR = L.si_do ~ ' ' ~ L.si_gun_gu ~ ' ' ~ L.dong ~ ' ' ~ P1.jibun %}{% if L.parcels|length > 1 %}{% set ADDR = ADDR ~ ' 외 ' ~ (L.parcels|length - 1) ~ '필지' %}{% endif %}
 {% macro f3(x) %}{{ '%.3f'|format(x) }}{% endmacro %}
 {% macro f5(x) %}{{ '%.5f'|format(x) }}{% endmacro %}
 {% macro f2(x) %}{{ ('%.3f'|format(x)) if (x * 1000)|round(6) % 10 else ('%.2f'|format(x)) }}{% endmacro %}

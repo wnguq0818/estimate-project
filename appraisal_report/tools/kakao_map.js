@@ -22,6 +22,9 @@ s.onload=()=>kakao.maps.load(()=>{new kakao.maps.services.Geocoder().addressSear
  const p=new kakao.maps.LatLng(r[0].y,r[0].x);
  const map=new kakao.maps.Map(document.getElementById('m'),{center:p,level:+q.get('level')});
  window.__coord=[+r[0].y,+r[0].x,r[0].address_name];
+ if(q.get('cad')==='1') map.addOverlayMapTypeId(kakao.maps.MapTypeId.USE_DISTRICT);
+ window.__px={}; const gc=new kakao.maps.services.Geocoder();
+ (q.get('extra')||'').split('|').filter(Boolean).forEach(a=>gc.addressSearch(a,(rr,ss)=>{if(ss===kakao.maps.services.Status.OK){const pt=map.getProjection().containerPointFromCoords(new kakao.maps.LatLng(rr[0].y,rr[0].x));window.__px[a]=[Math.round(pt.x),Math.round(pt.y)];}}));
  kakao.maps.event.addListener(map,'tilesloaded',()=>{window.__ready=true});});});
 document.head.appendChild(s);</script></body></html>`;
 
@@ -41,9 +44,14 @@ const server = http.createServer((req, res) => { res.writeHead(200, { 'content-t
     } catch (e) { await route.abort(); }
   });
   fs.mkdirSync(outDir, { recursive: true });
-  for (const [name, lv] of [['상세위치도', detailLv], ['광역위치도', wideLv]]) {
+  // CADASTRAL=1 : 상세위치도에 지적편집도를 겹친 '상세위치도_지적.png'를 따로 만든다(필지 외곽 확인용)
+  // EXTRA="주소2|주소3" : 그 주소들이 이미지에서 어느 픽셀에 오는지 출력(기호 표시용)
+  const jobs = [['상세위치도', detailLv, 0], ['광역위치도', wideLv, 0]];
+  if (process.env.CADASTRAL) jobs.push(['상세위치도_지적', detailLv, 1]);
+  const extra = process.env.EXTRA || '';
+  for (const [name, lv, cad] of jobs) {
     const p = await ctx.newPage();
-    await p.goto(`http://localhost/?key=${KEY}&level=${lv}&addr=${encodeURIComponent(addr)}`);
+    await p.goto(`http://localhost/?key=${KEY}&level=${lv}&cad=${cad}&extra=${encodeURIComponent(extra)}&addr=${encodeURIComponent(addr)}`);
     await p.waitForFunction(() => window.__ready || window.__err, null, { timeout: 30000 });
     const st = await p.evaluate(() => ({ err: window.__err, coord: window.__coord }));
     if (st.err) { console.error(st.err); process.exitCode = 1; break; }
@@ -51,6 +59,8 @@ const server = http.createServer((req, res) => { res.writeHead(200, { 'content-t
     const file = path.join(outDir, name + '.png');
     await p.screenshot({ path: file });
     console.log(`${name}: ${file}  (레벨 ${lv}, 좌표 ${st.coord[0]}, ${st.coord[1]}, ${st.coord[2]})`);
+    const px = await p.evaluate(() => window.__px);
+    for (const [a, xy] of Object.entries(px || {})) console.log(`  ${a} → 픽셀 ${xy[0]}, ${xy[1]}`);
     await p.close();
   }
   await browser.close(); server.close();
