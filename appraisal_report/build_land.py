@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""감정평가사사무소 경율 — 토지·건물 감정평가서 생성기.
+"""감정평가사사무소 경율 — 토지·건물(또는 토지만) 감정평가서 생성기.
+
+토지만: building 없이, other_factor에 trade 대신 adopted·text를 두면 거래사례 없이 보정치를 쓴다.
 
     python3 build_land.py cases/<건>.json [--html-only]
 
@@ -57,16 +59,22 @@ def compute(d):
 
     # 그 밖의 요인 보정 (거래사례 기준)
     of = d["other_factor"]
-    tr = trade_land_unit(of["trade"])
-    of_time, of_formula = time_factor(of["time_periods"])
-    of_indiv = prod(f[1] for f in of["factors"])
     std_at_base = S["price"] * c["std_time"]
-    case_based = tr["unit"] * of_time * of.get("region_factor", 1) * of_indiv
-    ratio = case_based / std_at_base
-    nd = of.get("decimals", 2)
-    adopted = math.floor(ratio * 10 ** nd + 1e-9) / 10 ** nd
-    c["of"] = dict(tr, time=of_time, formula=of_formula, indiv=of_indiv, std_at_base=std_at_base,
-                   case_based=case_based, ratio=ratio, adopted=adopted)
+    if not of.get("trade"):   # 거래사례 없이 보정치를 정한 경우(토지만, 사례 희소)
+        c["of"] = dict(adopted=of.get("adopted", 1.0), std_at_base=std_at_base, no_trade=True)
+        adopted = c["of"]["adopted"]
+    else:
+        adopted = None
+    tr = trade_land_unit(of["trade"]) if of.get("trade") else None
+    if tr:
+        of_time, of_formula = time_factor(of["time_periods"])
+        of_indiv = prod(f[1] for f in of["factors"])
+        case_based = tr["unit"] * of_time * of.get("region_factor", 1) * of_indiv
+        ratio = case_based / std_at_base
+        nd = of.get("decimals", 2)
+        adopted = math.floor(ratio * 10 ** nd + 1e-9) / 10 ** nd
+        c["of"] = dict(tr, time=of_time, formula=of_formula, indiv=of_indiv, std_at_base=std_at_base,
+                       case_based=case_based, ratio=ratio, adopted=adopted)
 
     # 토지단가·토지가액
     raw = S["price"] * c["std_time"] * d.get("region_factor", 1) * c["std_indiv"] * adopted
@@ -86,8 +94,8 @@ def compute(d):
         c["tc"] = dict(t2, time=t2_time, formula=t2_formula, indiv=t2_indiv, raw=raw2,
                        unit_price=B.round_to(raw2, L.get("unit_round", 100000)))
 
-    # 건물 원가법
-    bd = d["building"]
+    # 건물 원가법 (토지만 평가하면 building 없음)
+    bd = d.get("building") or {"life": 1, "elapsed": 0, "floors": []}
     remain = bd["life"] - bd["elapsed"]
     rows = []
     for f in bd["floors"]:
@@ -168,8 +176,11 @@ def build(data_path: Path, html_only=False):
     html_path.write_text(html, encoding="utf-8")
     print(f"HTML: {html_path}")
     of = c["of"]
-    print(f"표준지 시점 {c['std_time']}, 개별 {c['std_indiv']}, 그밖요인 {of['ratio']:.4f} → {of['adopted']}"
-          f" (사례 시점 {of['time']}, 개별 {of['indiv']})")
+    if of.get("no_trade"):
+        print(f"표준지 시점 {c['std_time']}, 개별 {c['std_indiv']}, 그밖요인 {of['adopted']} (사례 없음)")
+    else:
+        print(f"표준지 시점 {c['std_time']}, 개별 {c['std_indiv']}, 그밖요인 {of['ratio']:.4f} → {of['adopted']}"
+              f" (사례 시점 {of['time']}, 개별 {of['indiv']})")
     print(f"토지단가 {B.won(c['land_raw'])} → {B.won(c['land_unit'])}, 토지 {B.won(c['land_total'])}, "
           f"건물 {B.won(c['bldg_total'])}, 전체 {B.won(c['whole'])}")
     if c.get("tc"):
