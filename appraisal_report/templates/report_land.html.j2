@@ -299,7 +299,7 @@
   <tr><td>{{ c.land_unit|won }}</td>{% if TC %}<td>{{ c.tc.unit_price|won }}</td><td>{{ '%.3f'|format(c.land_unit / c.tc.unit_price) }}</td>{% endif %}</tr>
 </table>
 <h4 class="sub">나. 합리성 검토</h4>
-<p class="ind">{{ d.check_opinion or "공시지가기준법에 의한 토지단가는 거래사례비교법에 의한 토지단가 및 인근지역의 가격수준과 비교할 때 유사한 수준으로서 그 합리성이 인정되는 것으로 판단됨." }}</p>
+<p class="ind">{{ d.check_opinion or "공시지가기준법에 의한 토지단가는 거래사례비교법에 의한 토지단가와 비교할 때 유사한 수준으로서 그 합리성이 인정되는 것으로 판단됨." }}</p>
 <h4 class="sub">다. 토지가액의 결정</h4>
 <p class="ind">「감정평가에 관한 규칙」 제14조에 따라 주된 방법인 공시지가기준법에 의한 시산가액으로 토지가액을 결정함.</p>
 {% if SH %}<table class="tbl">
