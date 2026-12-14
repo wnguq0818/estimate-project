@@ -164,13 +164,7 @@
   <tr class="total"><td colspan="5">합 계</td><td>{{ c.bldg_area|area }}</td><td></td></tr>
 </table>
 {% endif %}
-{% if d.others_buildings %}<h3 class="sec">2. 지상 건물 (평가외)</h3>
-<table class="tbl s">
-  <tr><th>소재지</th><th>구조 · 지붕</th><th>공부상 용도</th><th>면적(㎡)</th><th>사용승인</th><th>대장상 소유자</th></tr>
-  {% for b in d.others_buildings %}<tr><td>{{ L.dong }}<br>{{ b.site }}</td><td>{{ b.구조 }}</td><td>{{ b.용도 }}</td><td>{{ b.면적|area }}</td><td>{{ b.사용승인 }}</td><td>{{ b.대장소유자 }}</td></tr>{% endfor %}
-</table>
-{% if d.others_note %}<p class="note">{{ d.others_note|nl2br }}</p>{% endif %}
-{% endif %}
+{# 지상 타인 건물(평가외) 표는 싣지 않음(사용자 지시). 데이터 others_buildings는 참고용으로만 둔다 #}
 {{ op_close(pg.n) }}
 
 {# ---- Ⅲ 토지 #}{% set pg.n = pg.n + 1 %}
