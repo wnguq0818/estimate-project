@@ -270,7 +270,7 @@
 </table>
 {% if T2.bldg_area %}<p class="note">〈토지단가 산출〉 (거래가격 {{ T2.price|won }} − 건물가격 {{ c.tc.bldg_value|won }}) ÷ {{ T2.land_area|area }}㎡ ≒ {{ c.tc.unit|won }}원/㎡<br>
 ※ 건물가격 = 신축단가 {{ T2.bldg_unit|won }} × 잔존내용연수 {{ T2.bldg_remain }}/{{ T2.bldg_life }} = {{ c.tc.bldg_applied|won }}원/㎡ × {{ T2.bldg_area|area }}㎡</p>{% else %}<p class="note">〈토지단가 산출〉 거래가격 {{ T2.price|won }} ÷ {{ T2.land_area|area }}㎡ ≒ {{ c.tc.unit|won }}원/㎡ (토지만 거래)</p>{% endif %}
-<p class="ind">(선정사유) 본건 인근에 소재하고 용도지역, 이용상황 등이 본건과 유사하며 기준시점에 근접한 정상적인 거래사례로 판단되어 선정함.</p>
+<p class="ind">(선정사유) {{ TC.select_reason or "본건 인근에 소재하고 용도지역, 이용상황 등이 본건과 유사하며 기준시점에 근접한 정상적인 거래사례로 판단되어 선정함." }}</p>
 <h4 class="sub">다. 토지단가 산정</h4>
 <table class="tbl s">
   <tr><th>사례 토지단가<br>(원/㎡)</th><th>사정보정</th><th>시점수정</th><th>지역요인</th><th>개별요인</th><th>산정단가<br>(원/㎡)</th><th>결정단가<br>(원/㎡)</th></tr>
@@ -278,7 +278,7 @@
 </table>
 <p class="note">(ㄱ) 사정보정 : 정상적인 거래로 판단되어 보정하지 않음 ({{ f2(TC.situation) }})<br>
 (ㄴ) 시점수정 : {{ d.std_time.region }} {{ d.std_time.zone }} 지가변동률 ({{ TC.time_periods[0][0][:10] }} ~ {{ R.base_date|replace('-', '.') }}) : {{ f5(c.tc.time) }}<br>
-(ㄷ) 지역요인 : 사례는 본건과 인근지역에 소재하여 대등함 ({{ f2(TC.region_factor) }})</p>
+(ㄷ) 지역요인 : {{ TC.region_text or '사례는 본건과 인근지역에 소재하여 대등함' }} ({{ f2(TC.region_factor) }})</p>
 {% if TC.time_periods|length > 12 %}{{ op_close(pg.n) }}{% set pg.n = pg.n + 1 %}{{ op_open() }}{% endif %}
 <p class="note">(ㄹ) 개별요인 (사례 → 본건)</p>
 <table class="tbl s">
