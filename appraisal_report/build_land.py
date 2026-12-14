@@ -71,11 +71,8 @@ def compute(d):
         of_indiv = prod(f[1] for f in of["factors"])
         case_based = tr["unit"] * of_time * of.get("region_factor", 1) * of_indiv
         ratio = case_based / std_at_base
-        if "decimals" in of:   # 예전 건(신림 등): 지정 자리 미만 절사
-            nd = of["decimals"]
-            adopted = math.floor(ratio * 10 ** nd + 1e-9) / 10 ** nd
-        else:                  # 기본: 소수 셋째 자리까지(넷째 자리 반올림), 절사 없음
-            adopted = round(ratio, 3)
+        nd = of.get("decimals", 2)   # 그 밖의 요인 보정치: 소수 둘째 자리 미만 절사
+        adopted = math.floor(ratio * 10 ** nd + 1e-9) / 10 ** nd
         c["of"] = dict(tr, time=of_time, formula=of_formula, indiv=of_indiv, std_at_base=std_at_base,
                        case_based=case_based, ratio=ratio, adopted=adopted)
 

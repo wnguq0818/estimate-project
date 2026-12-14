@@ -249,7 +249,7 @@
   <tr><th>사례 기준 표준지 가액(원/㎡)</th><th>표준지 기준시점 가액(원/㎡)</th><th>산정 보정치</th><th>결정 보정치</th></tr>
   <tr><td>{{ c.of.case_based|won }}</td><td>{{ c.of.std_at_base|won }}</td><td>{{ '%.3f'|format(c.of.ratio) }}</td><td><b>{{ f2(c.of.adopted) }}</b></td></tr>
 </table>
-{% if OF.decimals %}<p class="note">※ 산정 보정치를 소수 둘째 자리 미만 절사하여 결정함.</p>{% endif %}
+<p class="note">※ 산정 보정치를 소수 둘째 자리 미만 절사하여 결정함.</p>
 {% endif %}
 <h4 class="sub">사. 공시지가기준법에 의한 토지단가</h4>
 <table class="tbl s">
