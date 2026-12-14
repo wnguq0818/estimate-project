@@ -104,8 +104,8 @@ def periods(region, zone, start, base):
                 i1 = fetch(T_MONTH_INDEX, "MM", ym(y, em), region, zone)
                 v = r3((i1 / i0 - 1) * 100)
                 e = dt.date(y, em, calendar.monthrange(y, em)[1])
-                out.append([f"{y}.01.01 ~ {e:%Y.%m.%d}", v, 1, 1,
-                            f"{y}년 1월~{em}월 누계(지가지수 {i1:.5f}÷{i0:.5f})"])
+                print(f"  ({y}년 누계 = 지가지수 {i1:.5f} ÷ {i0:.5f} − 1)")
+                out.append([f"{y}.01.01 ~ {e:%Y.%m.%d}", v, 1, 1, f"{y}년 1월~{em}월 누계"])
                 cur = e + dt.timedelta(days=1)
                 continue
         # 1) 월별 (첫 달·마지막 달은 일수 안분)
