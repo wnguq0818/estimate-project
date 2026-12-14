@@ -150,6 +150,8 @@ def compute(d):
 
 def build(data_path: Path, html_only=False):
     d = json.loads(data_path.read_text(encoding="utf-8"))
+    if (d.get("other_factor", {}).get("trade") or d.get("trade_check")) and not d.get("trade_list"):
+        print("★ 경고: 인근 거래사례 목록(trade_list)이 없음 — 거래사례 선정 전에 목록표를 넣어야 함")
     if NO_SEAL:   # 도장 없는 본: 감정평가표 서명·도장 이미지를 빼고 파일명에 "_도장없음"
         d.setdefault("office", {}).update(signature_image="", seal_image="")
     rpt = d["report"]
