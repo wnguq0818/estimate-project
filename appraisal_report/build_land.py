@@ -28,7 +28,7 @@ SUFFIX = "_도장없음" if NO_SEAL else ""
 def time_factor(periods):
     """periods: [[기간, 변동률(%), 일수, 기간일수], ...] → (시점수정치, 산식)."""
     t, terms = 1.0, []
-    for label, rate, days, total in periods:
+    for label, rate, days, total, *_ in periods:   # 5번째 값은 비고(예: "2026년 10월 누계")
         r = rate / 100
         t *= 1 + r * days / total
         terms.append(f"(1 + {r:.5f})" if days == total else f"(1 + {r:.5f} × {days}/{total})")

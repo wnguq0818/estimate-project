@@ -14,7 +14,7 @@
 {% set ADDR = L.si_do ~ ' ' ~ L.si_gun_gu ~ ' ' ~ L.dong ~ ' ' ~ P1.jibun %}{% if L.parcels|length > 1 %}{% set ADDR = ADDR ~ ' 외 ' ~ (L.parcels|length - 1) ~ '필지' %}{% endif %}
 {% macro f3(x) %}{{ '%.3f'|format(x) }}{% endmacro %}
 {% macro f5(x) %}{{ '%.5f'|format(x) }}{% endmacro %}
-{% macro tlist(ps) %}{% if ps|length > 12 %}{% for p in ps %}{{ p[0][:7] }}{% if p[2] != p[3] %}({{ p[0][-5:] }}까지 {{ p[2] }}/{{ p[3] }}){% endif %} {{ p[1] }}%{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{% for p in ps %}{{ p[0] }} : {{ p[1] }}%{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% endmacro %}
+{% macro tlist(ps) %}{% if ps|length > 12 %}{% for p in ps %}{{ p[0][:7] }}{% if p[2] != p[3] %}({{ p[0][-5:] }}까지 {{ p[2] }}/{{ p[3] }}){% endif %} {{ p[1] }}%{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{% for p in ps %}{{ p[0] }} : {{ p[1] }}%{% if p|length > 4 %} ({{ p[4] }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% endmacro %}
 {% macro f2(x) %}{{ ('%.3f'|format(x)) if (x * 1000)|round(6) % 10 else ('%.2f'|format(x)) }}{% endmacro %}
 {% macro dd(s) %}{{ s|replace('-', '.') }}{% endmacro %}
 
@@ -186,7 +186,7 @@
 <table class="tbl s">
   <colgroup><col style="width:24%"><col style="width:16%"><col><col style="width:18%"></colgroup>
   <tr><th>기간</th><th>대상지역<br>(용도지역)</th><th>산출근거</th><th>시점수정치</th></tr>
-  <tr><td>{{ d.std_time.from|dotted }} ~<br>{{ d.std_time.to|dotted }}</td><td>{{ d.std_time.region }}<br>({{ d.std_time.zone }})</td><td class="l">{% for p in d.std_time.periods %}{{ p[0] }} : {{ p[1] }}%<br>{% endfor %}{{ c.std_time_formula }}</td><td>{{ f5(c.std_time) }}</td></tr>
+  <tr><td>{{ d.std_time.from|dotted }} ~<br>{{ d.std_time.to|dotted }}</td><td>{{ d.std_time.region }}<br>({{ d.std_time.zone }})</td><td class="l">{% for p in d.std_time.periods %}{{ p[0] }} : {{ p[1] }}%{% if p|length > 4 %} ({{ p[4] }}){% endif %}<br>{% endfor %}{{ c.std_time_formula }}</td><td>{{ f5(c.std_time) }}</td></tr>
 </table>
 {% if d.std_time.note %}<p class="note">※ {{ d.std_time.note }}</p>{% endif %}
 {% if d.std_time.periods|length <= 8 %}<h4 class="sub">라. 지역요인 비교</h4>
@@ -232,9 +232,7 @@
   <tr><th>사례 토지단가<br>(원/㎡)</th><th>시점수정</th><th>지역요인</th><th>개별요인</th><th>산정단가<br>(원/㎡)</th></tr>
   <tr><td>{{ c.of.unit|won }}</td><td>{{ f5(c.of.time) }}</td><td>{{ f2(OF.region_factor) }}</td><td>{{ f3(c.of.indiv) }}</td><td>{{ c.of.case_based|won }}</td></tr>
 </table>
-<p class="note">(ㄱ) 시점수정 : {{ d.std_time.region }} {{ d.std_time.zone }} 지가변동률 ({{ OF.time_periods[0][0][:10] }} ~ {{ R.base_date|replace('-', '.') }})<br>
-&nbsp;&nbsp;&nbsp;&nbsp;{{ tlist(OF.time_periods) }}<br>
-&nbsp;&nbsp;&nbsp;&nbsp;{% if OF.time_periods|length > 12 %}Π(1 + 월별 변동률) ≒ {{ f5(c.of.time) }}{% else %}{{ c.of.formula }} ≒ {{ f5(c.of.time) }}{% endif %}<br>
+<p class="note">(ㄱ) 시점수정 : {{ d.std_time.region }} {{ d.std_time.zone }} 지가변동률 ({{ OF.time_periods[0][0][:10] }} ~ {{ R.base_date|replace('-', '.') }}) : {{ f5(c.of.time) }}<br>
 (ㄴ) 지역요인 : 사례는 비교표준지와 인근지역에 소재하여 대등함 ({{ f2(OF.region_factor) }})</p>
 <p class="note">(ㄷ) 개별요인 (사례 → 비교표준지)</p>
 <table class="tbl s">
@@ -279,9 +277,7 @@
   <tr><td>{{ c.tc.unit|won }}</td><td>{{ f2(TC.situation) }}</td><td>{{ f5(c.tc.time) }}</td><td>{{ f2(TC.region_factor) }}</td><td>{{ f3(c.tc.indiv) }}</td><td>{{ c.tc.raw|won }}</td><td><b>{{ c.tc.unit_price|won }}</b></td></tr>
 </table>
 <p class="note">(ㄱ) 사정보정 : 정상적인 거래로 판단되어 보정하지 않음 ({{ f2(TC.situation) }})<br>
-(ㄴ) 시점수정 : {{ d.std_time.region }} {{ d.std_time.zone }} 지가변동률 ({{ TC.time_periods[0][0][:10] }} ~ {{ R.base_date|replace('-', '.') }})<br>
-&nbsp;&nbsp;&nbsp;&nbsp;{{ tlist(TC.time_periods) }}<br>
-&nbsp;&nbsp;&nbsp;&nbsp;{% if TC.time_periods|length > 12 %}Π(1 + 월별 변동률) ≒ {{ f5(c.tc.time) }}{% else %}{{ c.tc.formula }} ≒ {{ f5(c.tc.time) }}{% endif %}<br>
+(ㄴ) 시점수정 : {{ d.std_time.region }} {{ d.std_time.zone }} 지가변동률 ({{ TC.time_periods[0][0][:10] }} ~ {{ R.base_date|replace('-', '.') }}) : {{ f5(c.tc.time) }}<br>
 (ㄷ) 지역요인 : 사례는 본건과 인근지역에 소재하여 대등함 ({{ f2(TC.region_factor) }})</p>
 {% if TC.time_periods|length > 12 %}{{ op_close(pg.n) }}{% set pg.n = pg.n + 1 %}{{ op_open() }}{% endif %}
 <p class="note">(ㄹ) 개별요인 (사례 → 본건)</p>
