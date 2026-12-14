@@ -205,7 +205,7 @@
 <table class="tbl s">
   <colgroup><col style="width:20%"><col style="width:13%"><col></colgroup>
   <tr><th>조건</th><th>격차율</th><th>비고</th></tr>
-  {% for f in d.std_factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">본건은 비교표준지 대비 {{ f[2] }}.</td></tr>{% endfor %}
+  {% for f in d.std_factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">{% if f[1] == 1 %}본건은 비교표준지와 비교시 대체로 대등함.{% else %}본건은 비교표준지 대비 {{ f[2] }}.{% endif %}</td></tr>{% endfor %}
 </table>
 
 <h4 class="sub">바. 그 밖의 요인 보정</h4>
@@ -238,7 +238,7 @@
 <table class="tbl s">
   <colgroup><col style="width:20%"><col style="width:13%"><col></colgroup>
   <tr><th>조건</th><th>격차율</th><th>비고</th></tr>
-  {% for f in OF.factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">비교표준지는 사례 대비 {{ f[2] }}.</td></tr>{% endfor %}
+  {% for f in OF.factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">{% if f[1] == 1 %}비교표준지는 사례와 비교시 대체로 대등함.{% else %}비교표준지는 사례 대비 {{ f[2] }}.{% endif %}</td></tr>{% endfor %}
   <tr class="total"><td>누계</td><td>{{ f3(c.of.indiv) }}</td><td></td></tr>
 </table>
 <p class="ind">나) 비교표준지의 기준시점 가액 : {{ S.price|won }} × {{ f5(c.std_time) }} ≒ {{ c.of.std_at_base|won }}원/㎡</p>
@@ -284,7 +284,7 @@
 <table class="tbl s">
   <colgroup><col style="width:20%"><col style="width:13%"><col></colgroup>
   <tr><th>조건</th><th>격차율</th><th>비고</th></tr>
-  {% for f in TC.factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">본건은 사례 대비 {{ f[2] }}.</td></tr>{% endfor %}
+  {% for f in TC.factors %}<tr><td>{{ f[0] }}</td><td>{{ f2(f[1]) }}</td><td class="l">{% if f[1] == 1 %}본건은 사례와 비교시 대체로 대등함.{% else %}본건은 사례 대비 {{ f[2] }}.{% endif %}</td></tr>{% endfor %}
   <tr class="total"><td>누계</td><td>{{ f3(c.tc.indiv) }}</td><td></td></tr>
 </table>
 {{ op_close(pg.n) }}
