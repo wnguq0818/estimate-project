@@ -278,6 +278,17 @@ table { border-collapse: collapse; width: 100%; }
 <p class="ind">해당 없음.</p>
 <h3 class="sec">7. 그 밖의 사항</h3>
 {% for t in d.opinion.other %}<p class="ind">{{ '가나다라마바사'[loop.index0] }}. {{ t }}</p>{% endfor %}
+{% for T in d.opinion.tables or [] %}
+{% if T.new_page %}{{ op_close(pg.n) }}{% set pg.n = pg.n + 1 %}{{ op_open() }}{% endif %}
+<h4 class="sub">{{ T.title }}</h4>
+{% if T.source %}<div class="src">[자료출처 : {{ T.source }}]</div>{% endif %}
+<table class="tbl">
+  {% if T.widths %}<colgroup>{% for w in T.widths %}<col{% if w %} style="width:{{ w }}"{% endif %}>{% endfor %}</colgroup>{% endif %}
+  <tr>{% for h in T.head %}<th>{{ h }}</th>{% endfor %}</tr>
+  {% for r in T.rows %}<tr{% if r[-1] == 'bold' %} style="font-weight:700"{% endif %}>{% for c in r if c != 'bold' %}<td{% if T.left_cols and loop.index0 in T.left_cols %} class="l" style="text-align:left"{% endif %}>{{ c|replace('\n','<br>')|safe }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+{% if T.note %}<p class="ind" style="font-size:8.5pt;margin-top:1.5mm">{{ T.note }}</p>{% endif %}
+{% endfor %}
 {{ op_close(pg.n) }}
 
 {# ---- p3: Ⅱ #}{% set pg.n = pg.n + 1 %}
