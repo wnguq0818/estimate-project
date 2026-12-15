@@ -73,6 +73,8 @@ table { border-collapse: collapse; width: 100%; }
 .tbl td.l { text-align: left; }
 .tbl td.r { text-align: right; }
 .tbl td.pre { white-space: pre-line; }
+.tbl.tight { font-size: 8pt; }
+.tbl.tight th, .tbl.tight td { padding: 0.6mm 1.2mm; line-height: 1.25; }
 
 /* 표지 */
 .cover { padding: 0; }
@@ -322,7 +324,7 @@ table { border-collapse: collapse; width: 100%; }
 <h5 class="ssub">1) 인근 지역 내 유사 부동산의 사례자료</h5>
 <div class="bullet">거래사례</div>
 <div class="src">[자료출처 : {{ SC.trades_source }}]</div>
-<table class="tbl">
+<table class="tbl{% if SC.trades|length > 10 %} tight{% endif %}">
   <tr><th>일련<br>번호</th><th>소재지</th><th>동/<br>층/호</th><th>용도</th><th>전유<br>면적(㎡)</th><th>거래가액(원)<br>(원/전유㎡)</th><th>거래시점<br>(사용승인)</th><th>비고</th></tr>
   {% for t in SC.trades %}<tr><td>{{ t.no }}</td><td class="pre">{{ t.addr }}</td><td class="pre">{{ t.dong_ho }}</td><td class="pre">{{ t.use }}</td><td>{{ t.area|area }}</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td>{{ t.date }}<br>({{ t.approval }})</td><td>{{ t.note }}</td></tr>{% endfor %}
 </table>
@@ -412,7 +414,7 @@ table { border-collapse: collapse; width: 100%; }
 <table class="tbl"{% if not loop.last %} style="margin-bottom:3mm"{% endif %}>
   <colgroup><col style="width:13%"><col><col style="width:11%"><col style="width:27%"></colgroup>
   <tr><th>조 건</th><th>세부항목({{ SC.use_label or '상업용' }})</th><th>격차율</th><th>비고</th></tr>
-  {% for f in (frow.factors if frow else SC.factors) %}<tr><td class="pre">{{ f.cond }}</td><td style="font-size:8.6pt">{{ f['items'] }}</td><td>{{ (f.rate)|fmt('%.2f') }}</td><td style="font-size:8.6pt">{{ f.note }}</td></tr>{% endfor %}
+  {% for f in (frow.factors if frow else SC.factors) %}<tr><td class="pre">{{ f.cond }}</td><td style="font-size:8.6pt">{{ f['items'] }}</td><td>{{ (f.rate)|fmt('%.2f' if f.rate is none or ((f.rate*100)|round(6)) == ((f.rate*100)|round(0)) else '%.3f') }}</td><td style="font-size:8.6pt">{{ f.note }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">가치형성요인 비교치 (누계)</td><td>{{ ((frow.value_factor if frow else c.value_factor))|fmt('%.3f') }}</td><td>-</td></tr>
 </table>
 {% endfor %}
