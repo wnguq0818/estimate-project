@@ -1,2 +1,1 @@
-{"docno":"GY2026-1217-002","client":"","address":"경기도 포천시 자작동 36-4, 50-1, 52-1, 52-3 (지분 3/6)","purpose":"시가참고","basedate":"2026.06.15",
- "sites":[{"label":"SITE 1","value":160000000}],"travel":103000,"expense":30000,"date":"2026년 12월 17일"}
+{"docno": "GY2026-1217-002", "client": "", "address": "경기도 포천시 자작동 36-4, 50-1, 52-1, 52-3 (지분 3/6)", "purpose": "시가참고", "basedate": "2026.06.15", "sites": [{"label": "SITE 1", "value": 160000000}], "travel": "auto", "expense": 30000, "date": "2026년 12월 17일", "share": true}

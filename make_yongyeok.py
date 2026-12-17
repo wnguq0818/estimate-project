@@ -13,6 +13,22 @@ def calc_fee(v, mult=1.0):
         if v <= lo: break
         acc += (min(v, hi) - lo) * r / 10000
     return int((250000 + round(acc * mult)) // 1000 * 1000)
+SHARE_MULT = 1.5  # 지분평가: 순수수료 × 1.5 (천원 미만 절사)
+def site_fee(x, share=False):
+    f = calc_fee(x['value'], d.get('rate', 1.0))
+    return int(f * d.get('share_mult', SHARE_MULT)) // 1000 * 1000 if share else f
+# 여비: "auto"면 경기남부지회 기준표(data/travel_gyeonggi_south.json)로 소재지를 찾아 넣음. 여러 소재지는 travel_address 목록으로 합산
+if d.get('travel', 'auto') == 'auto':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from travel import lookup
+    addrs = d.get('travel_address') or [d['address'].split('\n')[0]]
+    if isinstance(addrs, str): addrs = [addrs]
+    d['travel'] = 0
+    for a in addrs:
+        amt, msg = lookup(a)
+        if amt is None: sys.exit(f'여비 자동 계산 불가 — {msg}')
+        d['travel'] += amt
+        print('여비:', msg, file=sys.stderr)
 trip, exp = d['travel'], d['expense']
 def totals(fee):
     sub = (fee + trip + exp) // 1000 * 1000
@@ -46,7 +62,10 @@ if 'scenarios' in d:  # 하한가·기준가·상한가 등 가격 기준별 견
         fee_table += f'<div class="fnote">※ 총 수수료는 부가가치세 포함 · {NOTE.replace("<br>", " ")}</div>'
         result = [dict(label=x['label'], value=x['value'], fee=x['fee'], sub=x['sub'], vat=x['vat'], total=x['tot']) for x in sc]
 else:
-    fee = d.get('fee') or calc_fee(sum(s['value'] for s in d['sites']), d.get('rate', 1.0))
+    if d.get('fee'): fee = d['fee']
+    elif any('share' in s for s in d['sites']):  # 물건별 산정 후 합산 (지분 물건은 1.5배)
+        fee = sum(site_fee(s, s.get('share')) for s in d['sites'])
+    else: fee = site_fee({'value': sum(s['value'] for s in d['sites'])}, d.get('share'))
     sub, vat, tot = totals(fee)
     sites = d['sites']
     site_rows = ''.join(f'<tr><th>{e(s.get("label", f"SITE {i+1}"))}</th><td class="c">약 {w(s["value"])}</td></tr>' for i, s in enumerate(sites))
