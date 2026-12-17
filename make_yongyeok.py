@@ -104,7 +104,7 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 <div class="tag">용역내용</div>
 <table>
 <tr><th>의뢰처</th><td>{e(d.get('client', '-'))}</td></tr>
-<tr><th>평가대상</th><td>{e(d['address'])}</td></tr>
+<tr><th>평가대상</th><td style="white-space:pre-line">{e(d['address'])}</td></tr>
 <tr><th>평가목적</th><td>{e(d.get('purpose') or '-')}</td></tr>
 <tr><th>기준시점</th><td>{e(d.get('basedate') or '-')}</td></tr>
 </table>
