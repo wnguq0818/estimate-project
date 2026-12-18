@@ -73,6 +73,11 @@ else:
     value_table = f'<table>{site_rows}<tr class="sum"><th>합계</th><td class="c">약 {w(total_val)}</td></tr></table>'
     fee_table = single_fee_table(fee, sub, vat, tot)
     result = dict(fee=fee, sub=sub, vat=vat, total=tot)
+# 물건이 많아 1페이지를 넘을 때 "compact": true — 표 간격을 줄임
+COMPACT = '''th, td { padding: 1.25mm 4mm; } .tag { margin: 3mm 0 1.6mm; padding: 1.6mm 6mm; } h1 { margin: 3.5mm 0 1mm; }
+.rule { margin: 3.5mm 0 0; } .submit { margin-top: 3.5mm; line-height: 1.8; } .sign { margin-bottom: 3mm; } .addr { font-size: 9pt; line-height: 1.5; }
+th, td { padding: 1mm 4mm; } .meta { margin-top: 3.5mm; } .sign .firm { font-size: 17pt; } .sign .rep { margin-top: 1mm; }
+.bank { padding: 2.2mm 5mm; } .foot { margin-top: 2mm; padding-top: 2mm; line-height: 1.6; } .fee td.note { line-height: 1.5; }''' if d.get('compact') else ''
 doc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>용역 견적서</title><style>
 @page {{ size: A4; margin: 0; }}
 :root {{ --green: #16443a; --gold: #a8873a; --gold-lt: #cfbd92; --head: #e7eeeb; --cream: #fbf1dc; --line: #b9c3bf; }}
@@ -113,7 +118,7 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 .bank span {{ font-size: 10pt; font-weight: 700; color: var(--green); letter-spacing: 1pt; }}
 .bank b {{ font-size: 14pt; font-weight: 800; color: #111; letter-spacing: 0.5pt; }}
 .foot {{ margin-top: 3mm; padding-top: 3mm; border-top: 0.3mm solid var(--gold-lt); text-align: center; font-size: 8.8pt; line-height: 1.8; color: #444; }}
-</style></head><body><div class="sheet">
+{COMPACT}</style></head><body><div class="sheet">
 <div class="topbar"></div>
 <div class="frame">
 <div class="meta"><span>{e(d['docno'])}</span><b>감정평가사사무소 경율</b></div>
@@ -123,7 +128,7 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 <div class="tag">용역내용</div>
 <table>
 <tr><th>의뢰처</th><td>{e(d.get('client', '-'))}</td></tr>
-<tr><th>평가대상</th><td style="white-space:pre-line">{e(d['address'])}</td></tr>
+<tr><th>평가대상</th><td class="addr" style="white-space:pre-line">{e(d['address'])}</td></tr>
 <tr><th>평가목적</th><td>{e(d.get('purpose') or '-')}</td></tr>
 <tr><th>기준시점</th><td>{e(d.get('basedate') or '-')}</td></tr>
 </table>
