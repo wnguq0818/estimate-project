@@ -315,6 +315,16 @@ def build(data_path: Path, html_only=False):
     if cx.get("floors_registry"):
         cx["floor_areas"] = group_floors(cx["floors_registry"])
     calc = compute(d)
+    tpl = "report.html.j2"
+    if d.get("iju"):   # 입주권: 권리가액 + 기납입액 + 프리미엄(아파트 가액 - 조합원 분양가)
+        tpl = "report_iju.html.j2"
+        ij = d["iju"]
+        A = calc["sc_total"]
+        calc["apt_value"] = A
+        calc["premium"] = None if A is None else A - ij["supply_price"]
+        calc["iju_raw"] = None if A is None else ij["right_value"] + (ij.get("paid") or 0) + calc["premium"]
+        calc["final"] = None if A is None else round_to(calc["iju_raw"], ij.get("value_round", 1000000))
+        calc["final_korean"] = "★미산정" if calc["final"] is None else korean_amount(calc["final"])
     base = data_path.parent.parent  # appraisal_report/
 
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True,
@@ -327,7 +337,7 @@ def build(data_path: Path, html_only=False):
                                 (maps.get("centers") or {}).get(k))
                     for k in ("wide", "detail")}
 
-    html = env.get_template("report.html.j2").render(d=d, c=calc)
+    html = env.get_template(tpl).render(d=d, c=calc)
     out_dir = HERE / "output"
     out_dir.mkdir(exist_ok=True)
     stem = d["report"]["number"] + SUFFIX
