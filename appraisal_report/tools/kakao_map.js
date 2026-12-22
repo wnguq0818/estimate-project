@@ -2,6 +2,7 @@
 //   KAKAO_JS_KEY=... node tools/kakao_map.js "<주소>" <출력폴더> [상세레벨=3] [광역레벨=7]
 // - Kakao Developers 앱의 JavaScript SDK 도메인에 http://localhost 가 등록돼 있어야 한다.
 // - 결과: <출력폴더>/상세위치도.png, 광역위치도.png (1000x1080, 감정서 위치도 칸 비율)
+//   주소 대신 "위도,경도"를 주면 그 좌표를 쓴다(아파트 동 위치 등).
 //   본건(주소 좌표)은 항상 이미지 정중앙(500, 540)에 온다.
 const http = require('http');
 const path = require('path');
@@ -17,14 +18,14 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{
 const q=new URLSearchParams(location.search);const s=document.createElement('script');
 s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+q.get('key');
 s.onerror=()=>{window.__err='SDK 로드 실패'};
-s.onload=()=>kakao.maps.load(()=>{new kakao.maps.services.Geocoder().addressSearch(q.get('addr'),(r,st)=>{
+s.onload=()=>kakao.maps.load(()=>{((a,cb)=>{const m=a.match(/^([\\d.]+),([\\d.]+)$/);if(m)cb([{y:m[1],x:m[2],address_name:a}],kakao.maps.services.Status.OK);else new kakao.maps.services.Geocoder().addressSearch(a,cb);})(q.get('addr'),(r,st)=>{
  if(st!==kakao.maps.services.Status.OK){window.__err='주소 검색 실패: '+st;return;}
  const p=new kakao.maps.LatLng(r[0].y,r[0].x);
  const map=new kakao.maps.Map(document.getElementById('m'),{center:p,level:+q.get('level'),mapTypeId:q.get('sky')==='1'?kakao.maps.MapTypeId.HYBRID:kakao.maps.MapTypeId.ROADMAP});
  window.__coord=[+r[0].y,+r[0].x,r[0].address_name];
  if(q.get('cad')==='1') map.addOverlayMapTypeId(kakao.maps.MapTypeId.USE_DISTRICT);
  window.__px={}; const gc=new kakao.maps.services.Geocoder();
- (q.get('extra')||'').split('|').filter(Boolean).forEach(a=>gc.addressSearch(a,(rr,ss)=>{if(ss===kakao.maps.services.Status.OK){const pt=map.getProjection().containerPointFromCoords(new kakao.maps.LatLng(rr[0].y,rr[0].x));window.__px[a]=[Math.round(pt.x),Math.round(pt.y)];}}));
+ (q.get('extra')||'').split('|').filter(Boolean).forEach(a=>{const mm=a.match(/^([\\d.]+),([\\d.]+)$/);(mm?((x,cb)=>cb([{y:mm[1],x:mm[2]}],kakao.maps.services.Status.OK)):((x,cb)=>gc.addressSearch(x,cb)))(a,(rr,ss)=>{if(ss===kakao.maps.services.Status.OK){const pt=map.getProjection().containerPointFromCoords(new kakao.maps.LatLng(rr[0].y,rr[0].x));window.__px[a]=[Math.round(pt.x),Math.round(pt.y)];}})});
  kakao.maps.event.addListener(map,'tilesloaded',()=>{window.__ready=true});});});
 document.head.appendChild(s);</script></body></html>`;
 
