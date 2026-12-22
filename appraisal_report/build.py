@@ -190,8 +190,12 @@ def prep_map(path, base, marker=None, center=None, extra=None):
         out["my"] = (marker[1] - y0) / ch * 100
         out["r"] = marker[2] if len(marker) > 2 else 9   # 원 반지름(mm)
     # 사례 표시: [[x, y, "기호", "거래사례"|"평가사례"], ...]
+    # 지시선: [x, y, "기호", 종류, 라벨x, 라벨y] — 라벨 좌표가 있으면 사례 위치에서 선을 그어 라벨을 단다
     out["extra"] = [{"x": (e[0] - x0) / cw * 100, "y": (e[1] - y0) / ch * 100, "label": e[2],
-                     "kind": e[3] if len(e) > 3 else "거래사례"}
+                     "kind": e[3] if len(e) > 3 else "거래사례",
+                     "lx": ((e[4] if len(e) > 5 else e[0]) - x0) / cw * 100,
+                     "ly": ((e[5] if len(e) > 5 else e[1]) - y0) / ch * 100,
+                     "lead": len(e) > 5}
                     for e in (extra or []) if x0 <= e[0] <= x0 + cw and y0 <= e[1] <= y0 + ch]
     return out
 

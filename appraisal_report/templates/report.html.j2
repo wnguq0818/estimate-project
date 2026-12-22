@@ -146,6 +146,7 @@ table { border-collapse: collapse; width: 100%; }
 .grid4 .frame { height: 82mm; background: var(--soft-2); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #9aa5a1; border-top: 0; }
 .grid4 .frame img { width: 100%; height: 100%; object-fit: cover; }
 .photo .cap { margin-top: 2mm; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.leadsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.casedot{position:absolute;width:2.6mm;height:2.6mm;margin:-1.3mm 0 0 -1.3mm;border-radius:50%;border:1px solid #fff}
 .casemark{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:9pt;padding:.6mm 1.8mm;border-radius:1.2mm;border:1px solid #fff;white-space:nowrap}
 </style>
 </head>
@@ -614,7 +615,8 @@ table { border-collapse: collapse; width: 100%; }
       <polygon points="23,0 5,5 0,0" fill="#222"/><polygon points="23,0 5,-5 0,0" fill="#fff" stroke="#222" stroke-width="1"/>
       <polygon points="-23,0 -5,-5 0,0" fill="#222"/><polygon points="-23,0 -5,5 0,0" fill="#fff" stroke="#222" stroke-width="1"/></g></svg>
     {% if M.mx is defined %}<span class="pin{{ ' dot' if M.r <= 10 else '' }}" style="left:{{ '%.2f'|format(M.mx) }}%;top:{{ '%.2f'|format(M.my) }}%;width:{{ M.r * 2 }}mm;height:{{ M.r * 2 }}mm;margin:-{{ M.r }}mm 0 0 -{{ M.r }}mm"></span><span class="pinlabel" style="left:{{ '%.2f'|format(M.mx) }}%;top:{{ '%.2f'|format(M.my) }}%;margin:{{ '%.1f'|format(M.r * 0.55) }}mm 0 0 -{{ '%.1f'|format(M.r + 2) }}mm">본건</span>{% endif %}
-    {% for e in M.extra or [] %}<span class="casemark" style="left:{{ '%.2f'|format(e.x) }}%;top:{{ '%.2f'|format(e.y) }}%;background:{{ '#8e3b6e' if e.kind == '거래사례' else '#3d6b2b' }}">{{ e.label }}</span>{% endfor %}
+    {% if M.extra %}<svg class="leadsvg" viewBox="0 0 100 100" preserveAspectRatio="none">{% for e in M.extra if e.lead %}{% set col = '#8e3b6e' if e.kind == '거래사례' else '#3d6b2b' %}<line x1="{{ '%.2f'|format(e.x) }}" y1="{{ '%.2f'|format(e.y) }}" x2="{{ '%.2f'|format(e.lx) }}" y2="{{ '%.2f'|format(e.ly) }}" stroke="{{ col }}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>{% endfor %}</svg>{% endif %}
+    {% for e in M.extra or [] %}{% set col = '#8e3b6e' if e.kind == '거래사례' else '#3d6b2b' %}{% if e.lead %}<span class="casedot" style="left:{{ '%.2f'|format(e.x) }}%;top:{{ '%.2f'|format(e.y) }}%;background:{{ col }}"></span>{% endif %}<span class="casemark" style="left:{{ '%.2f'|format(e.lx) }}%;top:{{ '%.2f'|format(e.ly) }}%;background:{{ col }}">{{ e.label }}</span>{% endfor %}
     {% else %}<div class="ph">[ {{ title|replace(' ', '') }} 이미지 ]<br>data JSON의 maps.{{ key }} 에 이미지 경로를 넣으면 이 자리에 들어갑니다.</div>{% endif %}</div>
   {% set LG = d.maps.legend if d.maps.legend is defined else ['본건', '평가사례', '거래사례'] %}
   {% set LC = {'본건': '#e0201b', '평가사례': '#3d6b2b', '거래사례': '#8e3b6e'} %}
