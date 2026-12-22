@@ -330,6 +330,12 @@ table { border-collapse: collapse; width: 100%; }
   <tr><th>일련<br>번호</th><th>소재지<br>동/층/호</th><th>용도</th><th>전유<br>면적(㎡)</th><th>감정평가액(원)<br>(원/전유㎡)</th><th>기준시점<br>(사용승인)</th><th>평가<br>목적</th></tr>
   {% for t in SC.appraisals %}<tr><td>{{ t.no }}</td><td class="pre">{{ t.addr }}</td><td class="pre">{{ t.use }}</td><td>{{ t.area|area }}</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td>{{ t.date }}<br>({{ t.approval }})</td><td>{{ t.purpose }}</td></tr>{% endfor %}
 </table>{% endif %}
+{% if SC.complex_compare %}{% set CC = SC.complex_compare %}<div class="bullet" style="margin-top:3mm">본건 및 거래사례 단지 개요</div>
+{% if CC.source %}<div class="src">[자료출처 : {{ CC.source }}]</div>{% endif %}
+<table class="tbl" style="font-size:8.6pt">
+  <tr>{% for h in CC.head %}<th>{{ h|nl2br }}</th>{% endfor %}</tr>
+  {% for r in CC.rows %}<tr>{% for v in r %}<td>{{ v|nl2br }}</td>{% endfor %}</tr>{% endfor %}
+</table>{% endif %}
 <h5 class="ssub">2) 비교거래사례의 선정</h5>
 <p class="ind">{{ SC.selected_reason }}</p>
 {{ op_close(pg.n) }}
