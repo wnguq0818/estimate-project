@@ -327,7 +327,13 @@ def build(data_path: Path, html_only=False):
         calc["apt_value"] = A
         calc["premium"] = None if A is None else A - ij["supply_price"]
         calc["iju_raw"] = None if A is None else ij["right_value"] + (ij.get("paid") or 0) + calc["premium"]
-        calc["final"] = None if A is None else round_to(calc["iju_raw"], ij.get("value_round", 1000000))
+        if A is None:
+            calc["final"] = None
+        elif ij.get("value_sig_digits"):   # 유효숫자 n자리 반올림 (아파트 감정서와 같은 방식)
+            raw = calc["iju_raw"]
+            calc["final"] = round_to(raw, 10 ** (len(str(int(raw))) - ij["value_sig_digits"]))
+        else:
+            calc["final"] = round_to(calc["iju_raw"], ij.get("value_round", 1000000))
         calc["final_korean"] = "★미산정" if calc["final"] is None else korean_amount(calc["final"])
     base = data_path.parent.parent  # appraisal_report/
 

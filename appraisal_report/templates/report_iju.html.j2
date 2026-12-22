@@ -534,7 +534,7 @@ table { border-collapse: collapse; width: 100%; }
   <tr><th>기호</th><th>권리가액(a)</th><th>기납입액(b)</th><th>프리미엄<br>상당액(c)</th><th>산출가액<br>(a+b+c)</th><th>시산가액</th></tr>
   <tr><td>{{ d.units[0].code }}</td><td>{{ IJ.right_value|won }}</td><td>{{ IJ.paid|won if IJ.paid else '-' }}</td><td>{{ c.premium|won }}</td><td>{{ c.iju_raw|won }}</td><td>{{ c.final|won }}</td></tr>
 </table>
-<p class="note">※ 시산가액은 산출가액을 {{ IJ.value_round|won }}원 단위로 반올림함.{% if IJ.calc_note %} {{ IJ.calc_note }}{% endif %}</p>
+<p class="note">※ 시산가액은 산출가액을 {% if IJ.value_sig_digits %}유효숫자 {{ IJ.value_sig_digits }}자리로{% else %}{{ IJ.value_round|won }}원 단위로{% endif %} 반올림함.{% if IJ.calc_note %} {{ IJ.calc_note }}{% endif %}</p>
 <h3 class="sec">3. 시산가액의 조정 및 결정의견</h3>
 <p class="ind">{{ d.opinion.reconciliation }}</p>
 <h3 class="sec">4. 감정평가액의 결정</h3>
