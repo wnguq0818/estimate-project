@@ -158,7 +158,7 @@ def group_floors(floors):
 MAP_W_MM, MAP_H_MM = 176, 190   # 위치도 지도 칸 크기
 
 
-def prep_map(path, base, marker=None, center=None):
+def prep_map(path, base, marker=None, center=None, extra=None):
     """위치도 이미지를 지도 칸 비율에 맞게 자르고(본건이 가운데 오도록),
     본건 표시 위치를 % 좌표로 돌려준다.
     marker: 원본 이미지의 픽셀 좌표 [x, y] 또는 [x, y, 원 반지름(mm)],
@@ -174,7 +174,7 @@ def prep_map(path, base, marker=None, center=None):
     im = Image.open(p).convert("RGB")
     W, H = im.size
     aspect = MAP_W_MM / MAP_H_MM
-    cx, cy = (marker or center or (W / 2, H / 2))[:2]
+    cx, cy = (center or marker or (W / 2, H / 2))[:2]
     if W / H > aspect:          # 가로가 넓으면 좌우를 자른다
         cw, ch = round(H * aspect), H
     else:                       # 세로가 길면 위아래를 자른다
@@ -189,6 +189,10 @@ def prep_map(path, base, marker=None, center=None):
         out["mx"] = (marker[0] - x0) / cw * 100
         out["my"] = (marker[1] - y0) / ch * 100
         out["r"] = marker[2] if len(marker) > 2 else 9   # 원 반지름(mm)
+    # 사례 표시: [[x, y, "기호", "거래사례"|"평가사례"], ...]
+    out["extra"] = [{"x": (e[0] - x0) / cw * 100, "y": (e[1] - y0) / ch * 100, "label": e[2],
+                     "kind": e[3] if len(e) > 3 else "거래사례"}
+                    for e in (extra or []) if x0 <= e[0] <= x0 + cw and y0 <= e[1] <= y0 + ch]
     return out
 
 
@@ -334,7 +338,8 @@ def build(data_path: Path, html_only=False):
     env.globals["img"] = lambda p: img_src(p, base)
     maps = d.get("maps", {})
     calc["maps"] = {k: prep_map(maps.get(k), base, (maps.get("markers") or {}).get(k),
-                                (maps.get("centers") or {}).get(k))
+                                (maps.get("centers") or {}).get(k),
+                                (maps.get("cases") or {}).get(k))
                     for k in ("wide", "detail")}
 
     html = env.get_template(tpl).render(d=d, c=calc)
