@@ -31,6 +31,9 @@ if d.get('travel', 'auto') == 'auto':
         print('여비:', msg, file=sys.stderr)
 trip, exp = d['travel'], d['expense']
 def totals(fee):
+    if d.get('total_incl'):  # 총액(부가세 포함)을 맞출 때: 공급가액 = 총액/1.1, 순수수료 = 공급가액 - 여비 - 실비
+        sub = round(d['total_incl'] / 1.1)
+        return sub, d['total_incl'] - sub, d['total_incl']
     sub = (fee + trip + exp) // 1000 * 1000
     return sub, sub // 10, sub + sub // 10
 NOTE = '국토교통부 훈령 「감정평가법인등의<br>보수에 관한 기준」을 준수하였음.'
@@ -62,7 +65,8 @@ if 'scenarios' in d:  # 하한가·기준가·상한가 등 가격 기준별 견
         fee_table += f'<div class="fnote">※ 총 수수료는 부가가치세 포함 · {NOTE.replace("<br>", " ")}</div>'
         result = [dict(label=x['label'], value=x['value'], fee=x['fee'], sub=x['sub'], vat=x['vat'], total=x['tot']) for x in sc]
 else:
-    if d.get('fee'): fee = d['fee']
+    if d.get('total_incl'): fee = round(d['total_incl'] / 1.1) - trip - exp
+    elif d.get('fee'): fee = d['fee']
     elif any('share' in s for s in d['sites']):  # 물건별 산정 후 합산 (지분 물건은 1.5배)
         fee = sum(site_fee(s, s.get('share')) for s in d['sites'])
     else: fee = site_fee({'value': sum(s['value'] for s in d['sites'])}, d.get('share'))
