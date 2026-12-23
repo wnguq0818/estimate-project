@@ -235,7 +235,9 @@ def compute(d):
 
     # 가치형성요인 비교치 (누계)
     v = mul(*[f["rate"] for f in sc["factors"]])
-    value_factor = None if v is None else round(v, 3)
+    fd = sc.get("factor_decimals", 3)   # 가치형성요인 누계 자릿수 (기본 소수 셋째 자리)
+    calc["vf_fmt"] = f"%.{fd}f"
+    value_factor = None if v is None else round(v, fd)
     calc["value_factor"] = value_factor
 
     selected = next((x for x in sc["trades"] if x["no"] == sc["selected"]), {})
@@ -250,7 +252,7 @@ def compute(d):
         ov = u.get("factor_overrides") or {}
         u_factors = [dict(f, **ov.get(f["cond"], {})) for f in sc["factors"]]
         uv = mul(*[f["rate"] for f in u_factors])
-        u_vf = None if uv is None else round(uv, 3)
+        u_vf = None if uv is None else round(uv, fd)
         raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
                        sc.get("region_factor", 1.0), u_vf)
         if raw_unit is None:
