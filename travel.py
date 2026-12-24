@@ -50,7 +50,7 @@ def _pick(key, sido, toks):
     amt = rows[0]["amount"]
     note = f"{key} {amt:,}원"
     for sp in TABLE["special"]:
-        if sp["region"] == key and any(_stem(t).startswith(_stem(a)) or _stem(t) == _stem(a) for t in toks[1:] for a in sp["areas"]):
+        if sp["region"] == key and any(t.startswith(a) or _stem(t) == a for t in toks[1:] for a in sp["areas"]):
             amt = sp["amount"]
             note = f"{key}({sp['note']}) {amt:,}원"
     return amt, note + " · 경기남부지회 기준"
