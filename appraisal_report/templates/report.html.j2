@@ -397,8 +397,8 @@ table { border-collapse: collapse; width: 100%; }
   <colgroup><col style="width:17%"><col style="width:16%"><col style="width:19%"><col></colgroup>
   <tr><th>시군구</th><th>상승률<br>(시점수정치)</th><th colspan="2">산출근거</th></tr>
   <tr><td rowspan="3" class="pre">{{ SC.time.region }}</td><td rowspan="3">{{ c.time_pct }}<br>({{ (c.time_factor)|fmt('%.5f') }})</td><th>거래시점 /<br>기준시점</th><td>{{ SC.time.trade_date }} /<br>{{ R.base_date|replace('-', '.') }}</td></tr>
-  <tr><th>분기별<br>자본수익률</th><td style="line-height:1.6">{{ SC.time.area_label }}<br>{% for q in SC.time.quarters %}{{ q.label }} : {{ q.rate }}{% if q.note %} ({{ q.note }}){% endif %}<br>{% endfor %}</td></tr>
-  <tr><th>산식</th><td style="font-size:8.5pt;word-break:break-all">{{ c.time_formula }} ≒ {{ (c.time_factor)|fmt('%.5f') }}</td></tr>
+  <tr><th>분기별<br>자본수익률</th><td style="line-height:1.6">{{ SC.time.area_label }}<br>{% for q in SC.time.quarters %}{{ q.label }} : {{ q.rate }}%{% if q.note %} ({{ q.note }}){% endif %}<br>{% endfor %}</td></tr>
+  <tr><th>산식</th><td style="font-size:8.5pt;word-break:break-all">{{ c.time_formula }}<br>≒ {{ (c.time_factor)|fmt('%.5f') }}</td></tr>
 </table>
 {% endif %}
 {% if SC.time.footnote %}<p class="note">※ {{ SC.time.footnote }}</p>{% endif %}
