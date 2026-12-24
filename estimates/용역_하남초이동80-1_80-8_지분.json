@@ -1,2 +1,1 @@
-{"docno":"GY2026-1224-005","client":"-","address":"① 경기도 하남시 초이동 80-1 (지분 20%)\n② 경기도 하남시 초이동 80-8 (지분 50%)","purpose":"시가참고","basedate":"현재",
- "sites":[{"label":"① 초이동 80-1","value":395000000},{"label":"② 초이동 80-8","value":1026000000}],"travel":"auto","travel_address":"경기도 하남시 초이동 80-1","expense":30000,"date":"2026년 12월 24일"}
+{"docno": "GY2026-1224-005", "client": "-", "address": "① 경기도 하남시 초이동 80-1 (지분 20%)\n② 경기도 하남시 초이동 80-8 (지분 50%)", "purpose": "시가참고", "basedate": "현재", "sites": [{"label": "① 초이동 80-1", "value": 390000000}, {"label": "② 초이동 80-8", "value": 1030000000}], "travel": "auto", "travel_address": "경기도 하남시 초이동 80-1", "expense": 30000, "date": "2026년 12월 24일"}
