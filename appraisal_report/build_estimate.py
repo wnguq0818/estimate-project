@@ -52,6 +52,8 @@ def main(data_path: Path):
     unit = e.get("round_unit") or 0
     sub = math.floor(raw / unit) * unit if unit else raw
     vat = round(sub * e.get("vat_rate", 10) / 100)
+    if e.get("vat_round_unit"):   # 부가세 끝수 절사(예: 1000 → 백원 단위 절사)
+        vat = math.floor(vat / e["vat_round_unit"]) * e["vat_round_unit"]
     c = dict(expenses=exps, raw=raw, sub=sub, cut=sub != raw, vat=vat, total=sub + vat,
              site_sum=sum(v for _, v in e["sites"]))
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True,
