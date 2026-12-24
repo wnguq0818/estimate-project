@@ -1,2 +1,1 @@
-{"docno":"GY2026-1224-001","client":"-","address":"경기도 고양시 덕양구 DMC한강자이 제104동 제22층 제2202호","purpose":"시가참고","basedate":"현재",
- "sites":[{"label":"SITE 1","value":1110000000}],"travel":"auto","expense":30000,"date":"2026년 12월 24일"}
+{"docno": "GY2026-1224-001", "client": "-", "address": "경기도 고양시 덕양구 대덕산로 20, DMC한강자이 제104동 제22층 제2202호", "purpose": "시가참고", "basedate": "현재", "sites": [{"label": "SITE 1", "value": 1110000000}], "travel": "auto", "expense": 30000, "date": "2026년 12월 24일"}
