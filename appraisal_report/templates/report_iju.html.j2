@@ -295,15 +295,18 @@ table { border-collapse: collapse; width: 100%; }
   <colgroup><col style="width:22%"><col style="width:28%"><col style="width:22%"><col></colgroup>
   <tr><th>조합원(성명)</th><td>{{ IJ.member }}</td><th>조합원번호</th><td>{{ IJ.member_no }}</td></tr>
   <tr><th>종전자산 소재지</th><td colspan="3">{{ IJ.old_address }}</td></tr>
-  <tr><th>종전 토지</th><td>{{ IJ.old_land_area|area }}㎡ / {{ IJ.old_land_value|won }}원</td><th>종전 건물</th><td>{{ IJ.old_bldg_area|area }}㎡ / {{ IJ.old_bldg_value|won }}원</td></tr>
-  <tr><th>① 종전자산 평가액</th><td>{{ IJ.old_value|won }}원</td><th>② 비례율</th><td>{{ IJ.ratio }}%</td></tr>
-  <tr><th>③ 권리가액(①×②)</th><td>{{ IJ.right_value|won }}원</td><th>④ 조합원 분양가</th><td>{{ IJ.supply_price|won }}원</td></tr>
-  <tr><th>분담금(④-③)</th><td colspan="3">{{ IJ.charge_text }}</td></tr>
+  {% if IJ.old_value %}<tr><th>종전 토지</th><td>{{ IJ.old_land_area|area }}㎡ / {{ IJ.old_land_value|won }}원</td><th>종전 건물</th><td>{{ IJ.old_bldg_area|area }}㎡ / {{ IJ.old_bldg_value|won }}원</td></tr>
+  <tr><th>① 종전자산 평가액</th><td>{{ IJ.old_value|won }}원</td><th>② 비례율</th><td>{{ IJ.ratio }}%</td></tr>{% endif %}
+  <tr><th>{{ '③ 권리가액(①×②)' if IJ.old_value else '권리가액' }}</th><td>{{ IJ.right_value|won }}원</td><th>{{ '④ ' if IJ.old_value }}조합원 분양가</th><td>{{ IJ.supply_price|won }}원</td></tr>
+  <tr><th>분담금{{ '(④-③)' if IJ.old_value else '(분양가-권리가액)' }}</th><td colspan="3">{{ IJ.charge_text }}</td></tr>
 </table>
-<table class="tbl" style="font-size:8.8pt">
+{% if d.units[0].shared_area %}<table class="tbl" style="font-size:8.8pt">
   <tr><th>단지명</th><th>동/호</th><th>주택형</th><th>전유면적(㎡)</th><th>주거공용(㎡)</th><th>공급면적(㎡)</th><th>기타공용(㎡)</th><th>계약면적(㎡)</th><th>대지지분(㎡)</th></tr>
   {% for u in d.units %}<tr><td>{{ CX.building_name }}</td><td>{{ u.dong }}동<br>{{ u.ho }}호</td><td>{{ IJ.type }}</td><td>{{ u.area|area }}</td><td>{{ u.shared_area|area }}</td><td>{{ IJ.supply_area|area }}</td><td>{{ IJ.other_shared|area }}</td><td>{{ IJ.contract_area|area }}</td><td>{{ u.land_right_num|area }}</td></tr>{% endfor %}
-</table>
+</table>{% else %}<table class="tbl" style="font-size:8.8pt">
+  <tr><th>단지명</th><th>동/호</th><th>주택형</th><th>전유면적(㎡)</th><th>비고</th></tr>
+  {% for u in d.units %}<tr><td>{{ CX.building_name }}</td><td>{{ u.note }}</td><td>{{ IJ.type }}</td><td>{{ u.area|area }}</td><td class="pre">{{ IJ.area_note or '-' }}</td></tr>{% endfor %}
+</table>{% endif %}
 <h3 class="sec">3. 납입 현황</h3>
 <table class="tbl" style="font-size:8.8pt">
   <tr><th>공급금액<br>(조합원 분양가)</th><th>권리가액</th><th>분담금</th><th>기준시점까지<br>납입액</th><th>미납입액</th><th>비고</th></tr>
@@ -339,17 +342,17 @@ table { border-collapse: collapse; width: 100%; }
 </table>{% endif %}
 <h5 class="ssub">2) 비교거래사례의 선정</h5>
 <p class="ind">{{ SC.selected_reason }}</p>
-{{ op_close(pg.n) }}
+{% set PL = SC.price_levels or SC.auctions %}{% if PL %}{{ op_close(pg.n) }}
 
 {# ---- p5 #}{% set pg.n = pg.n + 1 %}
-{{ op_open() }}
-<h4 class="sub">다. 가격 참고자료</h4>
+{{ op_open() }}{% endif %}
+{% if PL %}<h4 class="sub">다. 가격 참고자료</h4>
 <h5 class="ssub">1) 인근지역 유사부동산의 가격수준</h5>
-<p class="ind">상기 거래사례, {% if SC.appraisals %}평가사례, {% endif %}인근 부동산중개업소 등을 통한 가격자료 등을 검토할 때, 인근지역 유사부동산의 가격수준은 아래와 같이 파악됨.</p>
+{% if SC.price_levels %}<p class="ind">상기 거래사례, {% if SC.appraisals %}평가사례, {% endif %}인근 부동산중개업소 등을 통한 가격자료 등을 검토할 때, 인근지역 유사부동산의 가격수준은 아래와 같이 파악됨.</p>
 <table class="tbl">
   <tr><th style="width:24%">구 분</th><th>가격수준</th><th style="width:28%">비 고</th></tr>
   {% for p in SC.price_levels %}<tr><td>{{ p.label }}</td><td>{{ p.range }}</td><td class="pre">{{ p.note }}</td></tr>{% endfor %}
-</table>
+</table>{% endif %}
 {% if SC.auctions %}<h5 class="ssub">2) {{ SC.auctions_title or '본 건물 내 경매 낙찰사례' }}</h5>
 <div class="src">[자료출처 : {{ SC.auctions_source }}]</div>
 {% if SC.auctions[0].appraised is defined %}<table class="tbl" style="font-size:8pt">
@@ -359,14 +362,14 @@ table { border-collapse: collapse; width: 100%; }
 </table>{% else %}<table class="tbl">
   <tr><th>일련<br>번호</th><th>소재지</th><th>동/<br>층/호</th><th>용도</th><th>전유<br>면적(㎡)</th><th>낙찰가액(원)<br>(원/전유㎡)</th><th>매각기일<br>(사용승인)</th><th>비고</th></tr>
   {% for t in SC.auctions %}<tr><td>{{ t.no }}</td><td class="pre">{{ t.addr }}</td><td class="pre">{{ t.dong_ho }}</td><td class="pre">{{ t.use }}</td><td>{{ t.area|area }}</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td>{{ t.date }}<br>({{ t.approval }})</td><td>{{ t.note }}</td></tr>{% endfor %}
-</table>{% endif %}{% if SC.auctions_note %}<p class="ind">{{ SC.auctions_note }}</p>{% endif %}{% endif %}
-<h4 class="sub">라. 사정보정</h4>
+</table>{% endif %}{% if SC.auctions_note %}<p class="ind">{{ SC.auctions_note }}</p>{% endif %}{% endif %}{% endif %}
+<h4 class="sub">{{ '라' if PL else '다' }}. 사정보정</h4>
 <p class="ind">{{ SC.situation_text }} ({{ (SC.situation_factor)|fmt('%.2f') }})</p>
 {{ op_close(pg.n) }}
 
 {# ---- p6 #}{% set pg.n = pg.n + 1 %}
 {{ op_open() }}
-<h4 class="sub">마. 시점수정</h4>
+<h4 class="sub">{{ '마' if PL else '라' }}. 시점수정</h4>
 {% if SC.time.method == 'index' %}
 <div class="bullet">비교거래사례 {{ SC.selected }} 기준</div>
 <p class="ind" style="margin-top:0">본건은 {{ SC.time.reason_subject or '주거용부동산' }}으로서 인근지역 내 가격변동추이를 적절히 반영하는 것으로 판단되는 한국부동산원 “{{ SC.time.index_name }}”를 기준으로 비교 거래사례의 거래시점으로부터 기준시점까지의 시점수정치를 산정하였음.</p>
@@ -396,8 +399,8 @@ table { border-collapse: collapse; width: 100%; }
 {% if SC.factor_items %}{{ op_close(pg.n) }}
 {% set pg.n = pg.n + 1 %}
 {{ op_open() }}
-<h4 class="sub">바. 가치형성요인 비교</h4>{% else %}
-<h4 class="sub" style="margin-top:7mm">바. 가치형성요인 비교</h4>{% endif %}
+<h4 class="sub">{{ '바' if PL else '마' }}. 가치형성요인 비교</h4>{% else %}
+<h4 class="sub" style="margin-top:7mm">{{ '바' if PL else '마' }}. 가치형성요인 비교</h4>{% endif %}
 {% if SC.region_factor is defined %}<p class="ind"><b>1) 지역요인</b> : {{ SC.region_text }} ({{ (SC.region_factor)|fmt('%.2f') }})</p>
 <p class="ind"><b>2) 개별요인</b></p>{% endif %}
 {% if SC.factor_items %}
@@ -425,7 +428,7 @@ table { border-collapse: collapse; width: 100%; }
 
 {# ---- p7 #}{% set pg.n = pg.n + 1 %}
 {{ op_open() }}
-<h4 class="sub">사. 거래사례비교법에 의한 비준가액</h4>
+<h4 class="sub">{{ '사' if PL else '바' }}. 거래사례비교법에 의한 비준가액</h4>
 <table class="tbl" style="font-size:8.6pt">
   <tr><th colspan="3">본 건</th>{% set RF = SC.region_factor is defined %}<th colspan="{{ 7 if RF else 6 }}">거래사례비교법에 따른 시산가액(단가) 산정</th><th rowspan="3">산정가액<br>(원)</th><th rowspan="3">시산가액<br>(원)</th></tr>
   <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">{% if d.units[0].dong %}동/{% endif %}층/<br>호수</th><th rowspan="2">전유<br>면적(㎡)</th><th colspan="2">거래사례</th><th rowspan="2">사정<br>보정</th><th rowspan="2">시점<br>수정</th>{% if RF %}<th rowspan="2">지역<br>요인</th>{% endif %}<th rowspan="2">{{ '개별<br>요인'|safe if RF else '가치<br>형성<br>요인'|safe }}</th><th rowspan="2">결정단가<br>(원/전유㎡)</th></tr>
@@ -570,7 +573,7 @@ table { border-collapse: collapse; width: 100%; }
     <tr><th>공 부</th><th>사 정</th></tr>
     {% set u = d.units[0] %}
     <tr><td style="padding-top:3mm">{{ u.code }}</td><td style="padding-top:3mm">{{ CX.si_do }}<br>{{ CX.si_gun_gu }}<br>{{ CX.dong }}</td><td style="padding-top:3mm">{{ IJ.spec_jibun|nl2br }}</td><td style="padding-top:3mm">입주권<br>({{ IJ.type }})</td>
-      <td class="l" style="padding-top:3mm;text-align:left;line-height:1.7">조합원 분양예정 아파트<br>- 단지명 : {{ CX.building_name }}<br>- 동·호수 : 제{{ u.dong }}동 제{{ u.ho }}호<br>- 주택형 : {{ IJ.type }}<br>- 전유면적 : {{ u.area|area }}㎡<br>- 대지지분 : {{ u.land_right_num|area }}㎡<br>- 조합원 : {{ IJ.member }}</td>
+      <td class="l" style="padding-top:3mm;text-align:left;line-height:1.7">조합원 분양예정 아파트<br>- 단지명 : {{ CX.building_name }}<br>- 동·호수 : {% if u.dong != '-' %}제{{ u.dong }}동 제{{ u.ho }}호{% else %}미정{% endif %}<br>- 주택형 : {{ IJ.type }}<br>- 전유면적 : {{ u.area|area }}㎡<br>- 대지지분 : {% if u.land_right_num %}{{ u.land_right_num|area }}㎡{% else %}적정 대지지분{% endif %}<br>- 조합원 : {{ IJ.member }}</td>
       <td style="padding-top:3mm">1식</td><td style="padding-top:3mm">1식</td><td class="r" style="padding-top:3mm">{{ c.final|won }}</td><td style="padding-top:3mm;font-size:8pt" class="pre">{{ IJ.spec_note }}</td></tr>
     <tr class="fill"><td></td><td></td><td></td><td></td><td style="padding-top:4mm"><span class="ihy">이하여백</span></td><td></td><td></td><td></td><td></td></tr>
     <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>

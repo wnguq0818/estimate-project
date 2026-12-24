@@ -12,6 +12,7 @@ import argparse
 import base64
 import json
 import math
+from decimal import Decimal, ROUND_HALF_UP
 import re
 import mimetypes
 import subprocess
@@ -201,6 +202,11 @@ def prep_map(path, base, marker=None, center=None, extra=None):
 
 
 # ---------------------------------------------------------------- 계산
+def half_up(x, nd):
+    """사사오입 (1.0575 → 1.058; float round는 1.057이 됨)"""
+    return float(Decimal(repr(round(x, 12))).quantize(Decimal(1).scaleb(-nd), ROUND_HALF_UP))
+
+
 def compute(d):
     """계산. 사례·지수·격차율 등이 아직 비어 있으면 해당 결과를 None으로 두고 초안을 만든다."""
     sc = d["sales_comparison"]
@@ -237,7 +243,7 @@ def compute(d):
     v = mul(*[f["rate"] for f in sc["factors"]])
     fd = sc.get("factor_decimals", 3)   # 가치형성요인 누계 자릿수 (기본 소수 셋째 자리)
     calc["vf_fmt"] = f"%.{fd}f"
-    value_factor = None if v is None else round(v, fd)
+    value_factor = None if v is None else half_up(v, fd)
     calc["value_factor"] = value_factor
 
     selected = next((x for x in sc["trades"] if x["no"] == sc["selected"]), {})
@@ -252,7 +258,7 @@ def compute(d):
         ov = u.get("factor_overrides") or {}
         u_factors = [dict(f, **ov.get(f["cond"], {})) for f in sc["factors"]]
         uv = mul(*[f["rate"] for f in u_factors])
-        u_vf = None if uv is None else round(uv, fd)
+        u_vf = None if uv is None else half_up(uv, fd)
         raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
                        sc.get("region_factor", 1.0), u_vf)
         if raw_unit is None:
