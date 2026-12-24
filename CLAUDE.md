@@ -1,6 +1,6 @@
 # 경율 용역 견적서 규칙
 
-- 생성: `python3 make_yongyeok.py estimates/<이름>.json output/<이름>.pdf` (나눔고딕 글꼴 필요, 1페이지 확인)
+- 생성: `python3 make_yongyeok.py estimates/<이름>.json output/<이름>.pdf` (나눔고딕 글꼴 필요). 1페이지를 넘으면 표 간격을 필요한 만큼만 자동으로 줄인다(빈 공간 방지).
 - **여비: 경기남부지회 기준** (`data/travel_gyeonggi_south.json`, `python3 travel.py "<주소>"`로 확인).
   json에 `"travel": "auto"`(또는 생략)면 평가대상 주소 첫 줄로 찾아 넣는다. 소재지가 여럿이면 `"travel_address": [주소, …]`로 합산.
   서울은 강남·서초·송파·강동만 94,400원, 그 밖의 서울 91,100원. 표에 없는 지역(제주·도서 등)은 금액을 직접 넣는다.

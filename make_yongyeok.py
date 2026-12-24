@@ -77,11 +77,17 @@ else:
     value_table = f'<table>{site_rows}<tr class="sum"><th>합계</th><td class="c">약 {w(total_val)}</td></tr></table>'
     fee_table = single_fee_table(fee, sub, vat, tot)
     result = dict(fee=fee, sub=sub, vat=vat, total=tot)
-# 물건이 많아 1페이지를 넘을 때 "compact": true — 표 간격을 줄임
-COMPACT = '''th, td { padding: 1.25mm 4mm; } .tag { margin: 3mm 0 1.6mm; padding: 1.6mm 6mm; } h1 { margin: 3.5mm 0 1mm; }
+# 1페이지 자동 맞춤: 넘치면 간격을 단계적으로 줄인다(필요한 만큼만 줄여 아래 빈 공간이 생기지 않게). "compact": true면 최소 1단계부터
+FIT = ['',
+ 'th, td { padding: 1.7mm 4mm; } .addr { font-size: 9.3pt; line-height: 1.55; }',
+ 'th, td { padding: 1.4mm 4mm; } .tag { margin: 3.5mm 0 1.8mm; } h1 { margin: 4mm 0 1mm; } .rule { margin: 4mm 0 0; } .addr { font-size: 9pt; line-height: 1.5; }',
+ '''th, td { padding: 1.25mm 4mm; } .tag { margin: 3mm 0 1.6mm; padding: 1.6mm 6mm; } h1 { margin: 3.5mm 0 1mm; }
+.rule { margin: 3.5mm 0 0; } .submit { margin-top: 3.5mm; line-height: 1.8; } .sign { margin-bottom: 3mm; } .addr { font-size: 9pt; line-height: 1.5; }''',
+ '''th, td { padding: 1mm 4mm; } .tag { margin: 3mm 0 1.6mm; padding: 1.6mm 6mm; } h1 { margin: 3.5mm 0 1mm; }
 .rule { margin: 3.5mm 0 0; } .submit { margin-top: 3.5mm; line-height: 1.8; } .sign { margin-bottom: 3mm; } .addr { font-size: 9pt; line-height: 1.5; }
-th, td { padding: 1mm 4mm; } .meta { margin-top: 3.5mm; } .sign .firm { font-size: 17pt; } .sign .rep { margin-top: 1mm; }
-.bank { padding: 2.2mm 5mm; } .foot { margin-top: 2mm; padding-top: 2mm; line-height: 1.6; } .fee td.note { line-height: 1.5; }''' if d.get('compact') else ''
+.meta { margin-top: 3.5mm; } .sign .firm { font-size: 17pt; } .sign .rep { margin-top: 1mm; }
+.bank { padding: 2.2mm 5mm; } .foot { margin-top: 2mm; padding-top: 2mm; line-height: 1.6; } .fee td.note { line-height: 1.5; }''']
+COMPACT = '/*FIT*/'
 doc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>용역 견적서</title><style>
 @page {{ size: A4; margin: 0; }}
 :root {{ --green: #16443a; --gold: #a8873a; --gold-lt: #cfbd92; --head: #e7eeeb; --cream: #fbf1dc; --line: #b9c3bf; }}
@@ -147,7 +153,10 @@ tr.sum td, td.hl {{ background: var(--cream); font-size: 12pt; font-weight: 700;
 </div>
 </div></body></html>'''
 hp = out[:-4] + '.html'
-open(hp, 'w', encoding='utf-8').write(doc)
-subprocess.run(['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '--headless', '--no-sandbox', '--disable-gpu',
-                '--no-pdf-header-footer', f'--print-to-pdf={out}', 'file://' + hp], stderr=subprocess.DEVNULL, check=True)
+for css in FIT[(1 if d.get('compact') else 0):]:
+    open(hp, 'w', encoding='utf-8').write(doc.replace('/*FIT*/', css))
+    subprocess.run(['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '--headless', '--no-sandbox', '--disable-gpu',
+                    '--no-pdf-header-footer', f'--print-to-pdf={out}', 'file://' + hp], stderr=subprocess.DEVNULL, check=True)
+    pages = int(next(l.split()[-1] for l in subprocess.run(['pdfinfo', out], capture_output=True, text=True).stdout.splitlines() if l.startswith('Pages:')))
+    if pages == 1: break
 print(json.dumps(result, ensure_ascii=False))
