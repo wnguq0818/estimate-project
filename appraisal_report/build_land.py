@@ -44,10 +44,18 @@ def prod(xs, nd=3):
 
 def trade_land_unit(t):
     """거래가격에서 건물가격(신축단가 × 잔존/내용 × 면적)을 빼고 토지면적으로 나눈 토지단가."""
-    bunit = math.floor(t["bldg_unit"] * t["bldg_remain"] / t["bldg_life"] / 1000) * 1000 if t.get("bldg_area") else 0
-    bval = bunit * (t.get("bldg_area") or 0)
+    if not t.get("bldg_area"):
+        bunit = 0
+    elif t.get("bldg_exact"):   # 적용단가를 천원 미만 절사하지 않음(상대 감정서 산식 그대로)
+        bunit = t["bldg_unit"] * t["bldg_remain"] / t["bldg_life"]
+    else:
+        bunit = math.floor(t["bldg_unit"] * t["bldg_remain"] / t["bldg_life"] / 1000) * 1000
+    bval = math.floor(bunit * (t.get("bldg_area") or 0))
     land = t["price"] - bval
-    return dict(bldg_applied=bunit, bldg_value=bval, land_value=land, unit=land / t["land_area"])
+    unit = land / t["land_area"]
+    if t.get("unit_round"):   # 사례 토지단가를 단위 반올림해 적용(예: 100,000원)
+        unit = B.round_to(unit, t["unit_round"])
+    return dict(bldg_applied=bunit, bldg_value=bval, land_value=land, unit=unit)
 
 
 def compute(d):
@@ -80,7 +88,7 @@ def compute(d):
     raw = S["price"] * c["std_time"] * d.get("region_factor", 1) * c["std_indiv"] * adopted
     unit = B.round_to(raw, L.get("unit_round", 100000))
     c["land_raw"], c["land_unit"] = raw, unit
-    c["land_rows"] = [dict(p, value=unit * p["area"]) for p in L["parcels"]]
+    c["land_rows"] = [dict(p, value=round(unit * p["area"], 4)) for p in L["parcels"]]
     c["land_area"] = sum(p["area"] for p in L["parcels"])
     c["land_total"] = sum(r["value"] for r in c["land_rows"])
 

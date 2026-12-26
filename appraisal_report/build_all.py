@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 data = Path(sys.argv[1]).resolve()
 d = json.loads(data.read_text(encoding="utf-8"))
 run = lambda script: subprocess.run([sys.executable, str(HERE / script), str(data)], check=True, cwd=HERE)
-run("build.py")
+run("build_land.py" if d.get("land") else "build.py")
 for key, script, name in (("invoice", "build_invoice.py", "청구서"), ("request", "build_request.py", "의뢰서")):
     if d.get(key):
         run(script)
