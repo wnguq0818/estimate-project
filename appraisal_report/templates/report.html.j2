@@ -33,6 +33,7 @@ body {
 /* 내용이 넘치면 다음 쪽으로 이어지는 쪽(요항표 등) */
 .page.flow { height: auto; min-height: 297mm; overflow: visible; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .page.flow thead { display: table-header-group; }
+.page.flow table.spec tr { break-inside: avoid; }
 @media print { html, body { background: #fff; } .page { margin: 0; } }
 
 /* 공통 머리/꼬리 */
@@ -424,7 +425,27 @@ table { border-collapse: collapse; width: 100%; }
 {% set pg.n = pg.n + 1 %}
 {{ op_open() }}
 {% endif %}
-{% if c.factors_differ %}{% set fgroups = c.sc_rows|map(attribute='unit')|map(attribute='code')|list %}{% else %}{% set fgroups = [none] %}{% endif %}
+{% set fcompact = c.factors_differ and d.units|length > 3 %}
+{% if fcompact %}
+{# 물건이 많고 물건별 격차율이 다르면: 공통 요인표 1개 + 물건별 요인표 #}
+{% set ovk = [] %}{% for u in d.units %}{% for k in (u.factor_overrides or {}) %}{% if k not in ovk %}{% set _ = ovk.append(k) %}{% endif %}{% endfor %}{% endfor %}
+<div class="bullet">{{ SC.use_label or '상업용' }}[일련번호 {% for u in d.units %}{{ u.code }}{% endfor %}] / 비교사례 {{ SC.selected }}</div>
+<table class="tbl" style="margin-bottom:3mm">
+  <colgroup><col style="width:13%"><col><col style="width:11%"><col style="width:27%"></colgroup>
+  <tr><th>조 건</th><th>세부항목({{ SC.use_label or '상업용' }})</th><th>격차율</th><th>비고</th></tr>
+  {% for f in SC.factors %}<tr><td class="pre">{{ f.cond }}</td><td style="font-size:8.6pt">{{ f['items'] }}</td>{% if f.cond in ovk %}<td>물건별</td><td style="font-size:8.6pt">아래 물건별 격차율 참조</td>{% else %}<td>{{ (f.rate)|fmt('%.2f') }}</td><td style="font-size:8.6pt">{{ f.note }}</td>{% endif %}</tr>{% endfor %}
+</table>
+{{ op_close(pg.n) }}
+{% set pg.n = pg.n + 1 %}
+{{ op_open() }}
+<div class="bullet">물건별 격차율 (호별요인)</div>
+<table class="tbl" style="font-size:8.6pt">
+  <colgroup><col style="width:9%"><col style="width:14%">{% for k in ovk %}<col style="width:10%">{% endfor %}<col><col style="width:11%"></colgroup>
+  <tr><th>일련<br>번호</th><th>층/호수</th>{% for k in ovk %}<th>{{ k|replace('\n','') }}</th>{% endfor %}<th>비고</th><th>누계</th></tr>
+  {% for row in c.sc_rows %}{% set u = row.unit %}<tr><td>{{ u.code }}</td><td>{{ u.label }}</td>{% for k in ovk %}{% set ff = (row.factors|selectattr('cond','equalto',k)|list)[0] %}<td>{{ (ff.rate)|fmt('%.2f') }}</td>{% endfor %}<td class="l">{% for k in ovk %}{{ ((u.factor_overrides or {}).get(k) or {}).get('note','') }}{% endfor %}</td><td>{{ (row.value_factor)|fmt(c.vf_fmt) }}</td></tr>{% endfor %}
+</table>
+{% set fgroups = [] %}
+{% elif c.factors_differ %}{% set fgroups = c.sc_rows|map(attribute='unit')|map(attribute='code')|list %}{% else %}{% set fgroups = [none] %}{% endif %}
 {% for gcode in fgroups %}{% set frow = c.sc_rows[loop.index0] if c.factors_differ else none %}
 <div class="bullet">{{ SC.use_label or '상업용' }}[일련번호 {% if frow %}{{ gcode }}{% else %}{% for u in d.units %}{{ u.code }}{% endfor %}{% endif %}] / 비교사례 {{ SC.selected }}</div>
 <table class="tbl"{% if not loop.last %} style="margin-bottom:3mm"{% endif %}>
@@ -446,7 +467,7 @@ table { border-collapse: collapse; width: 100%; }
   {% for r in c.sc_rows %}<tr><td>{{ r.unit.code }}</td><td>{% if r.unit.dong %}{{ r.unit.dong }}/<br>{% endif %}{{ r.unit.floor }}/<br>{{ r.unit.ho }}</td><td>{{ r.unit.area|area }}</td><td>{{ SC.selected }}</td><td>{{ r.case_unit|won }}</td><td>{{ (SC.situation_factor)|fmt('%.3f') }}</td><td>{{ (c.time_factor)|fmt('%.5f') }}</td>{% if RF %}<td>{{ (SC.region_factor)|fmt('%.3f') }}</td>{% endif %}<td>{{ (r.value_factor)|fmt(c.vf_fmt) }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.computed|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   <tr class="total"><td colspan="2">합계</td><td>{{ c.sc_total_area|area }}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>{% if RF %}<td>-</td>{% endif %}<td>-</td><td>-</td><td>{{ c.sc_total|won }}</td></tr>
 </table>
-<p class="note">※ 결정단가는 산정단가({% for r in c.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %})를 {% if SC.unit_sig_digits %}유효숫자 {{ SC.unit_sig_digits }}자리로{% else %}{{ SC.unit_round|won }}원 단위로{% endif %} 반올림, 시산가액은 {% if SC.value_sig_digits %}유효숫자 {{ SC.value_sig_digits }}자리로 반올림함.{% else %}{{ SC.value_round|won }}원 미만 절사함.{% endif %}</p>
+{% if SC.unit_note %}<p class="note">※ 결정단가는 산정단가({% for r in c.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %}){{ SC.unit_note }}</p>{% else %}<p class="note">※ 결정단가는 산정단가({% for r in c.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %})를 {% if SC.unit_sig_digits %}유효숫자 {{ SC.unit_sig_digits }}자리로{% else %}{{ SC.unit_round|won }}원 단위로{% endif %} 반올림, 시산가액은 {% if SC.value_sig_digits %}유효숫자 {{ SC.value_sig_digits }}자리로 반올림함.{% else %}{{ SC.value_round|won }}원 미만 절사함.{% endif %}</p>{% endif %}
 {% if INC %}
 <h3 class="sec" style="margin-top:9mm">2. 수익환원법에 의한 시산가액 산출</h3>
 <h4 class="sub">가. 개요</h4>
@@ -571,16 +592,18 @@ table { border-collapse: collapse; width: 100%; }
 </section>
 
 {# ============================================================ 명세표 #}
-<section class="page">
+<section class="page{% if d.units|length > 3 %} flow{% endif %}">
   <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
   <div class="form-title">({{ R.property_kind }}) 감정평가명세표</div>
   <div class="rule"><i></i><i></i></div>
   <div style="text-align:right;font-size:8.5pt">페이지: 1</div>
   <table class="tbl" style="margin:0 0 1mm;border-top:1.5px solid var(--line)"><tr><th style="width:22mm">건 물 명</th><td class="l">{% if CX.building_name and CX.building_name != '-' %}{{ CX.building_name }} {% endif %}{% for u in d.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr></table>
-  <table class="spec" style="height:205mm">
+  <table class="spec" style="height:{{ '205mm' if d.units|length <= 3 else 'auto' }}">
     <colgroup><col style="width:8mm"><col style="width:19mm"><col style="width:15mm"><col style="width:20mm"><col style="width:31mm"><col style="width:18mm"><col style="width:16mm"><col style="width:23mm"><col></colgroup>
+<thead>
     <tr><th rowspan="2">일련<br>번호</th><th rowspan="2">소재지</th><th rowspan="2">지 번</th><th rowspan="2">지 목<br>용 도</th><th rowspan="2">구 조<br>및<br>용도지역</th><th colspan="2">면 적 (㎡)</th><th rowspan="2">감정평가액</th><th rowspan="2">비 고</th></tr>
     <tr><th>공 부</th><th>사 정</th></tr>
+    </thead>
     {% set nf = CX.floor_areas|length + 1 %}
     <tr><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.si_do }}<br>{{ CX.si_gun_gu }}<br>{{ CX.dong }}<br><br>[도로명주소]<br>{{ CX.road_short|join('<br>')|safe }}</td>
       <td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.registry_jibun or CX.jibun }}{% set _bn = CX.registry_name or CX.building_name %}{% if _bn and _bn != '-' %}<br>{{ _bn|nl2br }}{% endif %}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ CX.registry_use or CX.main_use }}</td>
