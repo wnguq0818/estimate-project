@@ -268,6 +268,9 @@ def compute(d):
             unit_price = round_to(raw_unit, 10 ** (len(str(int(raw_unit))) - sc["unit_sig_digits"]))
         else:
             unit_price = round_to(raw_unit, sc.get("unit_round", 10000))
+        if u.get("unit_price_override"):
+            # 결정단가 직접 지정 (상대 감정서와 맞출 때 등)
+            unit_price = u["unit_price_override"]
         computed = mul(unit_price, u["area"])
         if computed is None:
             value = None
