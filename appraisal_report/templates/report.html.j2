@@ -30,6 +30,9 @@ body {
   page-break-after: always; break-after: page;
 }
 .page:last-child { page-break-after: auto; break-after: auto; }
+/* 내용이 넘치면 다음 쪽으로 이어지는 쪽(요항표 등) */
+.page.flow { height: auto; min-height: 297mm; overflow: visible; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.page.flow thead { display: table-header-group; }
 @media print { html, body { background: #fff; } .page { margin: 0; } }
 
 /* 공통 머리/꼬리 */
@@ -556,13 +559,13 @@ table { border-collapse: collapse; width: 100%; }
 {{ op_close(pg.n) }}
 
 {# ============================================================ 요항표 #}
-<section class="page">
+<section class="page flow">
   <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>
   <div class="form-title">({{ R.property_kind }}) 감정평가요항표</div>
   <div class="rule"><i></i><i></i></div>
   <table class="tbl" style="margin-top:6mm;font-size:9.6pt">
     <colgroup><col style="width:24%"><col></colgroup>
-    <tr><th>기 재 사 항</th><th>내 역</th></tr>
+    <thead><tr><th>기 재 사 항</th><th>내 역</th></tr></thead>
     {% for k, v in d.summary_items %}<tr style="height:{{ 19 if d.summary_items|length <= 9 else 13 }}mm"><th class="pre" style="background:var(--soft-2);font-weight:700">{{ k|nl2br }}</th><td class="l pre" style="line-height:1.75;padding:2.5mm 3mm">{{ v }}</td></tr>{% endfor %}
   </table>
 </section>
