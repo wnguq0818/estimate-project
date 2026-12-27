@@ -65,7 +65,7 @@ def main(data_path: Path):
     d = json.loads(data_path.read_text(encoding="utf-8"))
     rpt = d["report"]
     y, m, dd = rpt["received_date"].split("-")
-    rpt["number"] = f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
+    rpt["number"] = rpt.get("invoice_number") or f"GY{y}-{m}{dd}-{int(rpt.get('seq', 1)):03d}"
     base = HERE
     inv = d["invoice"]
     inv["holder"] = inv.get("holder") or "이민수"   # 예금주 기본값
