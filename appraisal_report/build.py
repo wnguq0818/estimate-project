@@ -81,7 +81,7 @@ def round_to(x, unit, mode="round"):
     if not unit:
         return x
     if mode == "floor":
-        return math.floor(x / unit) * unit
+        return math.floor(round(x / unit, 6)) * unit   # 부동소수 오차(…29.9999) 보정
     return round(x / unit) * unit
 
 
@@ -243,7 +243,11 @@ def compute(d):
     v = mul(*[f["rate"] for f in sc["factors"]])
     fd = sc.get("factor_decimals", 3)   # 가치형성요인 누계 자릿수 (기본 소수 셋째 자리)
     calc["vf_fmt"] = f"%.{fd}f"
-    value_factor = None if v is None else half_up(v, fd)
+    def vf_round(x):   # factor_round_mode "floor": 누계 셋째 자리 미만 절사 (기본은 반올림)
+        if x is None:
+            return None
+        return math.floor(x * 10 ** fd + 1e-9) / 10 ** fd if sc.get("factor_round_mode") == "floor" else half_up(x, fd)
+    value_factor = vf_round(v)
     calc["value_factor"] = value_factor
 
     selected = next((x for x in sc["trades"] if x["no"] == sc["selected"]), {})
@@ -258,7 +262,7 @@ def compute(d):
         ov = u.get("factor_overrides") or {}
         u_factors = [dict(f, **ov.get(f["cond"], {})) for f in sc["factors"]]
         uv = mul(*[f["rate"] for f in u_factors])
-        u_vf = None if uv is None else half_up(uv, fd)
+        u_vf = vf_round(uv)
         raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
                        sc.get("region_factor", 1.0), u_vf)
         if raw_unit is None:
