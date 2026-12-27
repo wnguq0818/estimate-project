@@ -215,9 +215,11 @@ table { border-collapse: collapse; width: 100%; }
     <colgroup><col style="width:9mm"><col style="width:22mm"><col style="width:26mm"><col style="width:22mm"><col style="width:26mm"><col style="width:22mm"><col></colgroup>
     <tr><td rowspan="{{ 3 + 5 }}" class="vert">평가내용</td><th colspan="2">공부(<span class="hj">公簿</span>)(의뢰)</th><th colspan="2">사 정</th><th colspan="2">감 정 평 가 액</th></tr>
     <tr><th>종 류</th><th>면적 또는 수량(㎡)</th><th>종 류</th><th>면적 또는 수량(㎡)</th><th>단 가</th><th>금 액</th></tr>
-    <tr style="height:12mm"><td>{{ R.property_kind }}</td><td class="r" style="text-align:right">{{ d.units|length }}{{ R.unit_word or '개호' }}</td><td>{{ R.property_kind }}</td><td style="text-align:right">{{ d.units|length }}{{ R.unit_word or '개호' }}</td><td>-</td><td style="text-align:right">{{ c.final|won }}</td></tr>
-    <tr style="height:12mm"><td></td><td colspan="4"><span class="ihy">이하여백</span></td><td></td></tr>
-    {% for i in range(3) %}<tr style="height:12mm"><td></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}
+    {% set brows = d.get('_bundle_rows') or [[R.property_kind, d.units|length, c.final]] %}
+    {% for kind, cnt, amt in brows %}<tr style="height:12mm"><td>{{ kind }}</td><td class="r" style="text-align:right">{{ cnt }}{{ R.unit_word or '개호' }}</td><td>{{ kind }}</td><td style="text-align:right">{{ cnt }}{{ R.unit_word or '개호' }}</td><td>-</td><td style="text-align:right">{{ amt|won }}</td></tr>
+    {% endfor %}
+    {% if brows|length < 5 %}<tr style="height:12mm"><td></td><td colspan="4"><span class="ihy">이하여백</span></td><td></td></tr>{% endif %}
+    {% for i in range([4 - brows|length, 0]|max) %}<tr style="height:12mm"><td></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}
     <tr class="total"><th>합 계</th><td></td><td></td><td></td><td></td><td class="amount" style="text-align:right !important;font-size:10.5pt !important">₩{{ c.final|won }}.-</td></tr>
   </table>
 
@@ -230,7 +232,7 @@ table { border-collapse: collapse; width: 100%; }
 </section>
 
 {# ============================================================ 산출근거 및 결정의견 #}
-{% set pg = namespace(n=0) %}
+{% set pg = namespace(n=d.get('_pg_start', 0)) %}
 {% macro op_open() -%}
 <section class="page">
   <div class="docno"><span>{{ R.number }}</span><span class="brandmini">{{ O.name }}</span></div>

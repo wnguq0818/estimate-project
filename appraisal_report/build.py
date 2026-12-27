@@ -323,8 +323,11 @@ def compute(d):
 
 
 # ---------------------------------------------------------------- 빌드
-def build(data_path: Path, html_only=False):
+def render(data_path: Path, patch=None):
+    """감정서 HTML을 만들어 (html, calc, d)로 돌려준다. patch(d)로 데이터를 고친 뒤 계산한다."""
     d = json.loads(data_path.read_text(encoding="utf-8"))
+    if patch:
+        patch(d)
     if NO_SEAL:   # 도장 없는 본: 감정평가표 서명·도장 이미지를 빼고 파일명에 "_도장없음"
         d.setdefault("office", {}).update(signature_image="", seal_image="")
     # 감정서번호: GY접수연도-접수월일-일련번호(3자리), 예) GY2025-0918-001
@@ -368,6 +371,11 @@ def build(data_path: Path, html_only=False):
                     for k in ("wide", "detail")}
 
     html = env.get_template(tpl).render(d=d, c=calc)
+    return html, calc, d
+
+
+def build(data_path: Path, html_only=False):
+    html, calc, d = render(data_path)
     out_dir = HERE / "output"
     out_dir.mkdir(exist_ok=True)
     stem = d["report"]["number"] + SUFFIX
