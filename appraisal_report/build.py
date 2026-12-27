@@ -279,7 +279,7 @@ def compute(d):
             unit = 10 ** (len(str(int(computed))) - sc["value_sig_digits"])
             value = round_to(computed, unit)
         else:
-            value = round_to(computed, sc.get("value_round", 1000000), "floor")
+            value = round_to(computed, sc.get("value_round", 1000000), sc.get("value_round_mode", "floor"))
         rows.append({"unit": u, "case_unit": selected.get("unit"), "raw_unit": raw_unit,
                      "factors": u_factors, "value_factor": u_vf,
                      "unit_price": unit_price, "computed": computed, "value": value})
