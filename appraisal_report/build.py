@@ -228,11 +228,12 @@ def compute(d):
         t = 1.0 if tm.get("quarters") else None   # 분기 자료가 없으면 미산정(★)
         for q in tm.get("quarters") or []:
             r = q["rate"] / 100
+            rs = f"{r:.4f}" if r >= 0 else f"({r:.5f})"   # 음수는 괄호: (1+(-0.00120)*171/91)
             if q["days"] == q["total"]:
-                terms.append(f"(1+{r:.4f})".replace("+0.0000", "+0"))
+                terms.append(f"(1+{rs})".replace("+0.0000", "+0"))
                 t *= 1 + r
             else:
-                terms.append(f"(1+{r:.4f}*{q['days']}/{q['total']})".replace("+0.0000*", "+0*"))
+                terms.append(f"(1+{rs}*{q['days']}/{q['total']})".replace("+0.0000*", "+0*"))
                 t *= 1 + r * q["days"] / q["total"]
     time_factor = None if t is None else round(t, 5)
     calc["time_factor"] = time_factor
