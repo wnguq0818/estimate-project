@@ -19,7 +19,7 @@
 {{ op_open() }}
 <h2 class="chap">Ⅰ. 감정평가 개요</h2>
 <h3 class="sec">1. 감정평가 목적</h3>
-<p class="ind">본건은 {{ C1.si_do }} {{ C1.si_gun_gu }} {{ C1.dong }} 소재 {{ C1.building_name }} 등 {{ P|length }}개 단지 내 집합건물(지식산업센터) {{ unit_total }}개호(기호 {{ P[0].code }}~{{ P[-1].code }})로서, {{ R.purpose_long }} 목적의 감정평가임.</p>
+<p class="ind">본건은 {{ C1.si_do }} {{ C1.si_gun_gu }} {{ C1.dong }} 소재 {{ C1.building_name }} 등 {{ P|length }}개 단지 내 집합건물(지식산업센터) {{ unit_total }}개호(기호 {{ P[0].codes[0] }}~{{ P[-1].codes[-1] }})로서, {{ R.purpose_long }} 목적의 감정평가임.</p>
 <table class="tbl" style="font-size:8.6pt">
   <colgroup><col style="width:8%"><col><col style="width:34%"></colgroup>
   <tr><th>기호</th><th>소재지 및 건물명</th><th>위치</th></tr>
@@ -76,18 +76,19 @@
 <table class="tbl" style="font-size:8.6pt">
   <colgroup><col style="width:9%"><col style="width:22%"><col><col style="width:16%"><col style="width:20%"></colgroup>
   <tr><th>기호</th><th>층/호수</th><th>용도</th><th>전유면적(㎡)</th><th>대지권(㎡)</th></tr>
-  {% for p in P %}{% for u in p.d.units %}<tr><td>{{ p.code }}{% if p.d.units|length > 1 %}-{{ loop.index }}{% endif %}</td><td>{{ u.floor }}층/{{ u.ho }}호</td><td>{{ u.use|replace('\n', '') }}</td><td>{{ u.area|area }}</td><td>{{ u.land_right_num|area }}/{{ u.land_right_den|area }}</td></tr>{% endfor %}{% endfor %}
+  {% for p in P %}{% for u in p.d.units %}<tr><td>{{ p.codes[loop.index0] }}</td><td>{{ u.floor }}층/{{ u.ho }}호</td><td>{{ u.use|replace('\n', '') }}</td><td>{{ u.area|area }}</td><td>{{ u.land_right_num|area }}/{{ u.land_right_den|area }}</td></tr>{% endfor %}{% endfor %}
 </table>
-<h2 class="chap" style="margin-top:9mm">Ⅲ. 감정평가방법의 적용</h2>
-<h3 class="sec">1. 거래사례비교법에 의한 시산가액 산출 개요</h3>
-<p class="ind">「감정평가에 관한 규칙」 제16조에 따라 대상물건과 가치형성요인이 같거나 비슷한 물건의 거래사례와 비교하여 대상물건의 현황에 맞게 사정보정, 시점수정, 가치형성요인 비교 등의 과정을 거쳐 대상물건의 가액을 산정하는 거래사례비교법을 적용함. 본건은 단지가 서로 달라 기호별로 비교 거래사례를 선정하여 산정하였음.</p>
-<p class="ind">시점수정은 한국부동산원이 조사·발표하는 “상업용부동산 자본수익률(오피스, 분기)”을 활용하였으며, 기준시점이 속한 분기의 자본수익률은 미발표 상태이므로 최근 발표된 분기의 자본수익률을 경과일수 비율로 적용하였음.</p>
 {{ op_close(pg.n) }}
 
 {# ---- 기호별 산출 #}
 {% for p in P %}{% set D = p.d %}{% set S = D.sales_comparison %}{% set K = p.c %}{% set X = D.complex %}
 {% set pg.n = pg.n + 1 %}
 {{ op_open() }}
+{% if loop.first %}<h2 class="chap">Ⅲ. 감정평가방법의 적용</h2>
+<h3 class="sec">1. 거래사례비교법에 의한 시산가액 산출 개요</h3>
+<p class="ind">「감정평가에 관한 규칙」 제16조에 따라 대상물건과 가치형성요인이 같거나 비슷한 물건의 거래사례와 비교하여 대상물건의 현황에 맞게 사정보정, 시점수정, 가치형성요인 비교 등의 과정을 거쳐 대상물건의 가액을 산정하는 거래사례비교법을 적용함. 본건은 단지가 서로 달라 기호별로 비교 거래사례를 선정하여 산정하였음.</p>
+<p class="ind">시점수정은 한국부동산원이 조사·발표하는 “상업용부동산 자본수익률(오피스, 분기)”을 활용하였으며, 기준시점이 속한 분기의 자본수익률은 미발표 상태이므로 최근 발표된 분기의 자본수익률을 경과일수 비율로 적용하였음.</p>
+{% endif %}
 <div style="font-weight:700;font-size:11.5pt;border:1.5px solid var(--brand);padding:1.6mm 3mm;margin-bottom:3mm">{{ loop.index + 1 }}. 기호 {{ p.code }} : {{ X.jibun_address }} {{ X.building_name }} {% for u in D.units %}{{ u.label }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
 <h4 class="sub">가. 거래사례</h4>
 <div class="src">[자료출처 : {{ S.trades_source }}]</div>
@@ -126,13 +127,13 @@
 <table class="tbl" style="font-size:8.4pt;margin-top:2mm">
   <colgroup><col style="width:9%"><col style="width:16%">{% for k in ovk %}<col style="width:10%">{% endfor %}<col><col style="width:10%"></colgroup>
   <tr><th>기호</th><th>층/호수</th>{% for k in ovk %}<th>{{ k|replace('\n','') }}</th>{% endfor %}<th>비고</th><th>누계</th></tr>
-  {% for row in K.sc_rows %}{% set u = row.unit %}<tr><td>{{ p.code }}-{{ loop.index }}</td><td>{{ u.label }}</td>{% for k in ovk %}{% set ff = (row.factors|selectattr('cond','equalto',k)|list)[0] %}<td>{{ (ff.rate)|fmt('%.2f') }}</td>{% endfor %}<td class="l" style="text-align:left;font-size:8.2pt">{% for k in ovk %}{{ ((u.factor_overrides or {}).get(k) or {}).get('note','') }}{% endfor %}</td><td>{{ (row.value_factor)|fmt(K.vf_fmt) }}</td></tr>{% endfor %}
+  {% for row in K.sc_rows %}{% set u = row.unit %}<tr><td>{{ p.codes[loop.index0] }}</td><td>{{ u.label }}</td>{% for k in ovk %}{% set ff = (row.factors|selectattr('cond','equalto',k)|list)[0] %}<td>{{ (ff.rate)|fmt('%.2f') }}</td>{% endfor %}<td class="l" style="text-align:left;font-size:8.2pt">{% for k in ovk %}{{ ((u.factor_overrides or {}).get(k) or {}).get('note','') }}{% endfor %}</td><td>{{ (row.value_factor)|fmt(K.vf_fmt) }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 <h4 class="sub">마. 거래사례비교법에 의한 시산가액</h4>
 <table class="tbl" style="font-size:8.4pt">
   <tr><th>기호</th><th>층/호수</th><th>전유<br>면적(㎡)</th><th>사례<br>단가(원/㎡)</th><th>사정<br>보정</th><th>시점<br>수정</th><th>가치형성<br>요인</th><th>결정단가<br>(원/㎡)</th><th>시산가액(원)</th></tr>
-  {% for r in K.sc_rows %}<tr><td>{{ p.code }}{% if D.units|length > 1 %}-{{ loop.index }}{% endif %}</td><td>{{ r.unit.label }}</td><td>{{ r.unit.area|area }}</td><td>{{ r.case_unit|won }}</td><td>{{ (S.situation_factor)|fmt('%.2f') }}</td><td>{{ (K.time_factor)|fmt('%.5f') }}</td><td>{{ (r.value_factor)|fmt(K.vf_fmt) }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
+  {% for r in K.sc_rows %}<tr><td>{{ p.codes[loop.index0] }}</td><td>{{ r.unit.label }}</td><td>{{ r.unit.area|area }}</td><td>{{ r.case_unit|won }}</td><td>{{ (S.situation_factor)|fmt('%.2f') }}</td><td>{{ (K.time_factor)|fmt('%.5f') }}</td><td>{{ (r.value_factor)|fmt(K.vf_fmt) }}</td><td>{{ r.unit_price|won }}</td><td>{{ r.value|won }}</td></tr>{% endfor %}
   {% if D.units|length > 1 %}<tr class="total"><td colspan="2">소계</td><td>{{ K.sc_total_area|area }}</td><td colspan="5">-</td><td>{{ K.sc_total|won }}</td></tr>{% endif %}
 </table>
 {% set RU %}{% for r in K.sc_rows %}{{ r.raw_unit|won }}원/㎡{% if not loop.last %}, {% endif %}{% endfor %}{% endset %}{% if S.unit_note %}<p class="note">※ 결정단가는 산정단가({{ RU }}){{ S.unit_note }}</p>{% else %}<p class="note">※ 결정단가는 산정단가({{ RU }})를 {% if S.unit_sig_digits %}유효숫자 {{ S.unit_sig_digits }}자리로{% else %}{{ S.unit_round|won }}원 단위로{% endif %} 반올림, 시산가액은 {% if S.value_sig_digits %}유효숫자 {{ S.value_sig_digits }}자리로 반올림함.{% else %}{{ S.value_round|won }}원 미만 절사함.{% endif %}</p>{% endif %}
@@ -148,7 +149,7 @@
 <table class="tbl" style="font-size:8.6pt">
   <colgroup><col style="width:8%"><col><col style="width:20%"><col style="width:13%"><col style="width:20%"></colgroup>
   <tr><th>기호</th><th>소재지 · 건물명</th><th>층/호수</th><th>전유면적(㎡)</th><th>감정평가액(원)</th></tr>
-  {% for p in P %}{% for r in p.c.sc_rows %}<tr><td>{{ p.code }}{% if p.d.units|length > 1 %}-{{ loop.index }}{% endif %}</td>{% if loop.first %}<td rowspan="{{ p.c.sc_rows|length }}" class="l" style="text-align:left">{{ p.d.complex.jibun_address }}<br>{{ p.d.complex.building_name }}</td>{% endif %}<td>{{ r.unit.label }}</td><td>{{ r.unit.area|area }}</td><td style="text-align:right">{{ r.value|won }}</td></tr>{% endfor %}{% endfor %}
+  {% for p in P %}{% for r in p.c.sc_rows %}<tr><td>{{ p.codes[loop.index0] }}</td>{% if loop.first %}<td rowspan="{{ p.c.sc_rows|length }}" class="l" style="text-align:left">{{ p.d.complex.jibun_address }}<br>{{ p.d.complex.building_name }}</td>{% endif %}<td>{{ r.unit.label }}</td><td>{{ r.unit.area|area }}</td><td style="text-align:right">{{ r.value|won }}</td></tr>{% endfor %}{% endfor %}
   <tr class="total"><td colspan="3">합 계</td><td>{{ area_total|area }}</td><td style="text-align:right">{{ c.final|won }}</td></tr>
 </table>
 <p style="text-align:right;margin-top:4mm;font-weight:700">감정평가액 : {{ c.final_korean }}원정 (₩{{ c.final|won }}.-)</p>
@@ -163,7 +164,9 @@
     <colgroup><col style="width:17%"><col style="width:7%"><col></colgroup>
     <thead><tr><th>기 재 사 항</th><th>기호</th><th>내 역</th></tr></thead>
     {% for k, v0 in P[0].d.summary_items %}{% set ki = loop.index0 %}
+    <tbody style="break-inside:avoid;page-break-inside:avoid">
     {% for p in P %}{% set v = p.d.summary_items[ki][1] %}<tr style="break-inside:avoid">{% if loop.first %}<th rowspan="{{ P|length }}" class="pre" style="background:var(--soft-2);font-weight:700">{{ k|nl2br }}</th>{% endif %}<td>{{ p.code }}</td><td class="l pre" style="line-height:1.55;padding:1.6mm 2.5mm">{{ v }}</td></tr>{% endfor %}
+    </tbody>
     {% endfor %}
   </table>
 </section>
@@ -182,6 +185,7 @@
     </thead>
     {% for p in P %}{% set D = p.d %}{% set X = D.complex %}{% set K = p.c %}
     {% set FA = X.floor_areas or [] %}{% set nf = FA|length + 1 %}
+    <tbody style="break-inside:avoid;page-break-inside:avoid">
     <tr style="border-top:1.5px solid var(--line)"><td rowspan="{{ nf }}" style="padding-top:3mm;font-weight:700">{{ p.code }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.si_do }}<br>{{ X.si_gun_gu }}<br>{{ X.dong }}<br><br>[도로명주소]<br>{{ X.road_short|join('<br>')|safe }}</td>
       <td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.registry_jibun or X.jibun }}{% set _bn = X.registry_name or X.building_name %}{% if _bn and _bn != '-' %}<br>{{ _bn|nl2br }}{% endif %}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.registry_use or X.main_use }}</td>
       <td style="padding-top:3mm;padding-bottom:2mm">{{ X.registry_structure or X.structure }}<br>{{ X.roof }}<br>{{ X.floors_text }}</td><td></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" class="pre">{{ X.spec_note or '' }}</td></tr>
@@ -189,16 +193,19 @@
     {% set LOTS = X.lots or [{'jibun': X.jibun, 'category': X.land_category, 'zoning': X.zoning, 'area': X.land_area}] %}
     {% for L in LOTS %}<tr><td style="padding-top:2mm">{{ loop.index }}</td><td style="padding-top:2mm">동소</td><td style="padding-top:2mm">{{ L.jibun }}</td><td style="padding-top:2mm">{{ L.category or X.land_category }}</td><td style="padding-top:2mm">{{ L.zoning or X.zoning }}</td><td class="r" style="padding-top:2mm">{{ L.area|area }}</td><td></td><td></td><td></td></tr>{% endfor %}
     {% for u in D.units %}{% set row = K.sc_rows[loop.index0] %}{% set notes = (u.spec_note or '비준가액').split('\n') %}
-    <tr><td style="padding-top:3mm"><div class="ln">{{ p.code }}{% if D.units|length > 1 %}-{{ loop.index }}{% endif %}</div></td><td></td><td></td><td></td>
+    <tr><td style="padding-top:3mm"><div class="ln">{{ p.codes[loop.index0] }}</div></td><td></td><td></td><td></td>
       <td style="padding-top:3mm"><div class="ln">(내)</div><div class="ln">{{ u.structure }}</div><div class="ln">{{ u.spec_label or u.label }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_label or ('1 ' ~ u.land_right_kind) }}</div><div class="ln"></div></td>
       <td class="r" style="padding-top:3mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln c">{{ u.land_right_num|area }}</div><div class="ln c">-----------</div><div class="ln c">{{ u.land_right_den|area }}</div></td>
       <td class="r" style="padding-top:3mm"><div class="brkwrap"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_num|area }}</div><div class="ln"></div><span class="brk"></span></div></td>
       <td class="r" style="padding-top:3mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ row.value|won }}</div></td>
       <td class="l" style="padding-top:3mm"><div class="ln"></div><div class="ln"></div>{% for n in notes %}<div class="ln">{{ n }}</div>{% endfor %}</td></tr>
     {% endfor %}
+    </tbody>
     {% endfor %}
+    <tbody style="break-inside:avoid">
     <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>
     <tr class="fill"><td></td><td></td><td></td><td></td><td colspan="3" style="padding-top:2mm"><span class="ihy">이하여백</span></td><td></td><td></td></tr>
+    </tbody>
   </table>
 </section>
 

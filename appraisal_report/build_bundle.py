@@ -39,13 +39,15 @@ def main(bundle_path: Path):
                 r[k] = bd[k]
 
     P, rows, total, area_total, unit_total, notes = [], [], 0, 0.0, 0, []
+    ci = 0
     for i, p in enumerate(parts):
-        code = CODES[i]
         _, calc, d = B.render(p, common)
         if calc["final"] is None:
             sys.exit(f"{p.name}: 감정평가액 미산정 — 먼저 ★ 항목을 채우세요")
-        P.append({"code": code, "d": d, "c": calc})
         n = len(d["units"])
+        codes = list(CODES[ci:ci + n]); ci += n          # 호실마다 기호 하나(가지번호 없음)
+        code = "·".join(codes)
+        P.append({"code": code, "codes": codes, "d": d, "c": calc})
         rows.append([f'{d["report"]["property_kind"]}({code})', n, calc["final"]])
         total += calc["final"]
         unit_total += n
