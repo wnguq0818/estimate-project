@@ -10,7 +10,8 @@ bad = 0
 for i, p in enumerate(doc):
     H = p.rect.height
     words = p.get_text('words')
-    foot = [w for w in words if re.fullmatch(r'-?\d+-?', w[4]) and w[1] > H * 0.85]
+    W = p.rect.width
+    foot = [w for w in words if re.fullmatch(r'-?\d+-?', w[4]) and w[1] > H * 0.85 and abs((w[0] + w[2]) / 2 - W / 2) < 30]   # 가운데 쪽 번호만
     limit = min(w[1] for w in foot) - 3 if foot else H - 20   # 쪽 번호 줄 위쪽까지가 본문
     over = [w for w in words if w[3] > limit and not (foot and abs(w[1] - foot[0][1]) < 4)]
     if over:

@@ -102,6 +102,12 @@
   <tr><th style="width:24%">구 분</th><th>가격수준</th><th style="width:30%">비 고</th></tr>
   {% for q in S.price_levels %}<tr><td>{{ ('기호 ' ~ p.code) if q.label.startswith('기호') else q.label }}</td><td>{{ q.range }}</td><td class="pre">{{ q.note }}</td></tr>{% endfor %}
 </table>
+{% if S.auctions %}<div style="font-size:9pt;font-weight:700;margin:2.5mm 0 1mm">※ 참고자료 : {{ S.auctions_title or '본 건물 내 경매 매각사례' }}</div>
+<div class="src">[자료출처 : {{ S.auctions_source }}]</div>
+<table class="tbl" style="font-size:8pt">
+  <tr><th>사건번호<br>(법원)</th><th>층/호</th><th>전유<br>면적(㎡)</th><th>감정가(원)<br>(원/전유㎡)</th><th>매각가(원)<br>(원/전유㎡)</th><th>매각기일<br>(유찰)</th><th>감정가<br>대비</th></tr>
+  {% for t in S.auctions %}<tr><td class="pre">{{ t.case }}</td><td class="pre">{{ t.dong_ho }}</td><td>{{ t.area|area }}</td><td>{{ t.appraised|won }}<br>(@{{ t.appraised_unit|won }})</td><td>{{ t.price|won }}<br>(@{{ t.unit|won }})</td><td class="pre">{{ t.date }}<br>({{ t.status }})</td><td>{{ t.ratio }}</td></tr>{% endfor %}
+</table>{% if S.auctions_note %}<p class="ind" style="margin-top:1mm">{{ S.auctions_note }}</p>{% endif %}{% endif %}
 <p class="ind" style="margin-top:2mm">{{ S.situation_text }} ({{ (S.situation_factor)|fmt('%.2f') }})</p>
 <h4 class="sub">다. 시점수정</h4>
 <table class="tbl" style="font-size:8.6pt">
@@ -161,11 +167,12 @@
   <div class="form-title">({{ R.property_kind }}) 감정평가요항표</div>
   <div class="rule"><i></i><i></i></div>
   <table class="tbl" style="margin-top:5mm;font-size:8.6pt">
-    <colgroup><col style="width:17%"><col style="width:7%"><col></colgroup>
+    <colgroup><col style="width:16%"><col style="width:9%"><col></colgroup>
     <thead><tr><th>기 재 사 항</th><th>기호</th><th>내 역</th></tr></thead>
     {% for k, v0 in P[0].d.summary_items %}{% set ki = loop.index0 %}
     <tbody style="break-inside:avoid;page-break-inside:avoid">
-    {% for p in P %}{% set v = p.d.summary_items[ki][1] %}<tr style="break-inside:avoid">{% if loop.first %}<th rowspan="{{ P|length }}" class="pre" style="background:var(--soft-2);font-weight:700">{{ k|nl2br }}</th>{% endif %}<td>{{ p.code }}</td><td class="l pre" style="line-height:1.55;padding:1.6mm 2.5mm">{{ v }}</td></tr>{% endfor %}
+    {# 내용이 같은 기호는 한 줄로 묶음 #}{% set G = [] %}{% for p in P %}{% set v = p.d.summary_items[ki][1] %}{% set hit = G|selectattr('v', 'equalto', v)|list %}{% if hit %}{% for c in p.codes %}{% set _ = hit[0].codes.append(c) %}{% endfor %}{% else %}{% set _ = G.append({'v': v, 'codes': p.codes|list}) %}{% endif %}{% endfor %}
+    {% for g in G %}{% set lab = (P[0].codes[0] ~ '~' ~ P[-1].codes[-1]) if g.codes|length == unit_total else g.codes|join('·') %}<tr style="break-inside:avoid">{% if loop.first %}<th rowspan="{{ G|length }}" class="pre" style="background:var(--soft-2);font-weight:700">{{ k|nl2br }}</th>{% endif %}<td>{{ lab }}</td><td class="l pre" style="line-height:1.55;padding:1.6mm 2.5mm">{{ g.v }}</td></tr>{% endfor %}
     </tbody>
     {% endfor %}
   </table>
@@ -186,21 +193,23 @@
     {% for p in P %}{% set D = p.d %}{% set X = D.complex %}{% set K = p.c %}
     {% set FA = X.floor_areas or [] %}{% set nf = FA|length + 1 %}
     <tbody style="break-inside:avoid;page-break-inside:avoid">
-    <tr style="border-top:1.5px solid var(--line)"><td rowspan="{{ nf }}" style="padding-top:3mm;font-weight:700">{{ p.code }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.si_do }}<br>{{ X.si_gun_gu }}<br>{{ X.dong }}<br><br>[도로명주소]<br>{{ X.road_short|join('<br>')|safe }}</td>
+    <tr style="border-top:1.5px solid var(--line)"><td rowspan="{{ nf }}" style="padding-top:3mm;font-weight:700">{{ p.code if p.codes|length == 1 else '' }}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.si_do }}<br>{{ X.si_gun_gu }}<br>{{ X.dong }}<br><br>[도로명주소]<br>{{ X.road_short|join('<br>')|safe }}</td>
       <td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.registry_jibun or X.jibun }}{% set _bn = X.registry_name or X.building_name %}{% if _bn and _bn != '-' %}<br>{{ _bn|nl2br }}{% endif %}</td><td rowspan="{{ nf }}" style="padding-top:3mm">{{ X.registry_use or X.main_use }}</td>
       <td style="padding-top:3mm;padding-bottom:2mm">{{ X.registry_structure or X.structure }}<br>{{ X.roof }}<br>{{ X.floors_text }}</td><td></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}"></td><td rowspan="{{ nf }}" class="pre">{{ X.spec_note or '' }}</td></tr>
     {% for f in FA %}<tr style="font-size:7.8pt;line-height:1.2"><td>{{ f[0] }}</td><td class="r">{{ f[1]|area }}</td></tr>{% endfor %}
     {% set LOTS = X.lots or [{'jibun': X.jibun, 'category': X.land_category, 'zoning': X.zoning, 'area': X.land_area}] %}
     {% for L in LOTS %}<tr><td style="padding-top:2mm">{{ loop.index }}</td><td style="padding-top:2mm">동소</td><td style="padding-top:2mm">{{ L.jibun }}</td><td style="padding-top:2mm">{{ L.category or X.land_category }}</td><td style="padding-top:2mm">{{ L.zoning or X.zoning }}</td><td class="r" style="padding-top:2mm">{{ L.area|area }}</td><td></td><td></td><td></td></tr>{% endfor %}
+    </tbody>
     {% for u in D.units %}{% set row = K.sc_rows[loop.index0] %}{% set notes = (u.spec_note or '비준가액').split('\n') %}
+    <tbody style="break-inside:avoid;page-break-inside:avoid">
     <tr><td style="padding-top:3mm"><div class="ln">{{ p.codes[loop.index0] }}</div></td><td></td><td></td><td></td>
       <td style="padding-top:3mm"><div class="ln">(내)</div><div class="ln">{{ u.structure }}</div><div class="ln">{{ u.spec_label or u.label }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_label or ('1 ' ~ u.land_right_kind) }}</div><div class="ln"></div></td>
       <td class="r" style="padding-top:3mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln c">{{ u.land_right_num|area }}</div><div class="ln c">-----------</div><div class="ln c">{{ u.land_right_den|area }}</div></td>
       <td class="r" style="padding-top:3mm"><div class="brkwrap"><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.area|area }}</div><div class="ln"></div><div class="ln"></div><div class="ln">{{ u.land_right_num|area }}</div><div class="ln"></div><span class="brk"></span></div></td>
       <td class="r" style="padding-top:3mm"><div class="ln"></div><div class="ln"></div><div class="ln">{{ row.value|won }}</div></td>
       <td class="l" style="padding-top:3mm"><div class="ln"></div><div class="ln"></div>{% for n in notes %}<div class="ln">{{ n }}</div>{% endfor %}</td></tr>
-    {% endfor %}
     </tbody>
+    {% endfor %}
     {% endfor %}
     <tbody style="break-inside:avoid">
     <tr class="total"><td></td><td>합 계</td><td></td><td></td><td></td><td></td><td></td><td class="r">₩{{ c.final|won }}.-</td><td></td></tr>
