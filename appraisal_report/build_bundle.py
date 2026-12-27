@@ -9,7 +9,7 @@
       "received_date": "2026-12-21", "seq": 2,            # 감정서번호 GY2026-1221-002
       "title": "서울특별시 금천구 가산동 673 ... 외 4건",    # 표지·감정평가표 건명
       "client": "이철민", "submit_to": "이철민",
-      "other_notes": "",                                   # 비우면 기호 목록으로 자동 작성
+      "other_notes": "",                                   # 감정평가표 기타 참고사항(기본 공란)
       "parts": ["cases/2026_가산동673_1217-F.json", ...]   # 기호 가, 나, 다 … 순서
     }
 구성: 표지 → 감정평가표(기호별 한 줄) → 개요·방법(한 번) → 개황(기호 표 하나) →
@@ -57,8 +57,8 @@ def main(bundle_path: Path):
         common(d)
         r = d["report"]
         r["title"] = bd["title"]
-        r["other_notes"] = bd.get("other_notes") or "\n".join(notes)
-        d["_bundle_rows"] = rows
+        r["other_notes"] = bd.get("other_notes", "")   # 기본 공란
+        d["_bundle_rows"] = [[d["report"]["property_kind"], unit_total, total]]   # 감정평가표: 한 줄(총 개호수·총액)
     _, calc0, d0 = B.render(parts[0], patch0)
     calc0["final"], calc0["final_korean"] = total, B.korean_amount(total)
 
