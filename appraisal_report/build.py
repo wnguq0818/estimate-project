@@ -299,7 +299,7 @@ def compute(d):
         elif sc.get("value_sig_digits"):
             # 유효숫자 n자리로 반올림 (예: 1,498,851,500 → 1,500,000,000)
             unit = 10 ** (len(str(int(computed))) - sc["value_sig_digits"])
-            value = round_to(computed, unit)
+            value = round_to(computed, unit, sc.get("value_sig_mode", "round"))   # "floor": 유효숫자 n자리 미만 절사
         else:
             value = round_to(computed, sc.get("value_round", 1000000), sc.get("value_round_mode", "floor"))
         rows.append({"unit": u, "case_unit": u_sel.get("unit"), "case_no": cno, "time_factor": u_tf, "raw_unit": raw_unit,
