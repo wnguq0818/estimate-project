@@ -207,6 +207,22 @@ def half_up(x, nd):
     return float(Decimal(repr(round(x, 12))).quantize(Decimal(1).scaleb(-nd), ROUND_HALF_UP))
 
 
+def quarter_factor(quarters):
+    """시점수정치: Π(1 + 분기수익률 × 경과일수/분기일수). 분기 자료가 없으면 (None, [])."""
+    t = 1.0 if quarters else None
+    terms = []
+    for q in quarters or []:
+        r = q["rate"] / 100
+        rs = f"{r:.4f}" if r >= 0 else f"({r:.5f})"   # 음수는 괄호: (1+(-0.00120)*171/91)
+        if q["days"] == q["total"]:
+            terms.append(f"(1+{rs})".replace("+0.0000", "+0"))
+            t *= 1 + r
+        else:
+            terms.append(f"(1+{rs}*{q['days']}/{q['total']})".replace("+0.0000*", "+0*"))
+            t *= 1 + r * q["days"] / q["total"]
+    return t, terms
+
+
 def compute(d):
     """계산. 사례·지수·격차율 등이 아직 비어 있으면 해당 결과를 None으로 두고 초안을 만든다."""
     sc = d["sales_comparison"]
@@ -224,18 +240,16 @@ def compute(d):
         t = (tm["base_index"] / tm["trade_index"]
              if tm.get("base_index") is not None and tm.get("trade_index") else None)
     else:
-        # 시점수정치: Π(1 + 분기수익률 × 경과일수/분기일수)
-        t = 1.0 if tm.get("quarters") else None   # 분기 자료가 없으면 미산정(★)
-        for q in tm.get("quarters") or []:
-            r = q["rate"] / 100
-            rs = f"{r:.4f}" if r >= 0 else f"({r:.5f})"   # 음수는 괄호: (1+(-0.00120)*171/91)
-            if q["days"] == q["total"]:
-                terms.append(f"(1+{rs})".replace("+0.0000", "+0"))
-                t *= 1 + r
-            else:
-                terms.append(f"(1+{rs}*{q['days']}/{q['total']})".replace("+0.0000*", "+0*"))
-                t *= 1 + r * q["days"] / q["total"]
+        t, terms = quarter_factor(tm.get("quarters"))
     time_factor = None if t is None else round(t, 5)
+    # 사례가 여러 개(물건별 비교사례)일 때: sales_comparison.case_times = {"㉠": {"trade_date":..., "quarters":[...]}, ...}
+    case_tf = {}
+    for no, ct in (sc.get("case_times") or {}).items():
+        ct_t, ct_terms = quarter_factor(ct.get("quarters"))
+        ct["factor"] = None if ct_t is None else round(ct_t, 5)
+        ct["pct"] = "★" if ct_t is None else f"{(ct['factor'] - 1) * 100:.3f}%"
+        ct["formula"] = "*".join(ct_terms)
+        case_tf[no] = ct["factor"]
     calc["time_factor"] = time_factor
     calc["time_pct"] = "★" if t is None else f"{(time_factor - 1) * 100:.3f}%"
     calc["time_formula"] = "*".join(terms)
@@ -264,7 +278,10 @@ def compute(d):
         u_factors = [dict(f, **ov.get(f["cond"], {})) for f in sc["factors"]]
         uv = mul(*[f["rate"] for f in u_factors])
         u_vf = vf_round(uv)
-        raw_unit = mul(selected.get("unit"), sc["situation_factor"], time_factor,
+        cno = u.get("case") or sc["selected"]
+        u_sel = next((x for x in sc["trades"] if x["no"] == cno), selected)
+        u_tf = case_tf.get(cno, time_factor)
+        raw_unit = mul(u_sel.get("unit"), sc["situation_factor"], u_tf,
                        sc.get("region_factor", 1.0), u_vf)
         if raw_unit is None:
             unit_price = None
@@ -285,7 +302,7 @@ def compute(d):
             value = round_to(computed, unit)
         else:
             value = round_to(computed, sc.get("value_round", 1000000), sc.get("value_round_mode", "floor"))
-        rows.append({"unit": u, "case_unit": selected.get("unit"), "raw_unit": raw_unit,
+        rows.append({"unit": u, "case_unit": u_sel.get("unit"), "case_no": cno, "time_factor": u_tf, "raw_unit": raw_unit,
                      "factors": u_factors, "value_factor": u_vf,
                      "unit_price": unit_price, "computed": computed, "value": value})
         total_area = None if total_area is None or u["area"] is None else total_area + u["area"]
